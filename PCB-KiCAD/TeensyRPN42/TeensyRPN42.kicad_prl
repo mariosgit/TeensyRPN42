@@ -34,6 +34,7 @@
       "footprint_text",
       "footprint_anchors",
       "ratsnest",
+      "grid",
       "footprints_front",
       "footprints_back",
       "footprint_values",
@@ -115,7 +116,20 @@
   },
   "open_jobsets": [],
   "project": {
-    "files": []
+    "files": [
+      {
+        "name": "TeensyRPN42.kicad_pcb",
+        "open": true,
+        "window": {
+          "display": 0,
+          "maximized": false,
+          "pos_x": 367,
+          "pos_y": 40,
+          "size_x": 1336,
+          "size_y": 840
+        }
+      }
+    ]
   },
   "schematic": {
     "hierarchy_collapsed": [],
