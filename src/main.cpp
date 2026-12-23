@@ -18,6 +18,7 @@
 #include <cstring>
 
 #include "con_curses.h"
+#include "rpn42/rpn42.h"
 #include <common/core_aux.h>
 #include <common/core_globals.h>
 #include <common/core_variables.h>
@@ -517,6 +518,10 @@ void skin_repaint_annunciator(int which, bool state)
 
 void shell_blitter(const char *bits, int bytesperline, int x, int y, int width, int height)
 {
+#ifdef ENV_RPN42
+    rpn42::calcBlitter(bits, bytesperline, x, y, width, height);
+    return;
+#endif
     // printf("Shell blitter" NL);
 
     for (int v = y; v < y + height; v++)
@@ -533,6 +538,10 @@ void shell_blitter(const char *bits, int bytesperline, int x, int y, int width, 
 
 void shell_annunciators(int updn, int shf, int prt, int run, int g, int rad)
 {
+#ifdef ENV_RPN42
+    rpn42::calcAnnunciators(updn, shf, prt, run, g, rad);
+    return;
+#endif
     // printf("Shell annunciators" NL);
     if (updn != -1 && ann_updown != updn)
     {
@@ -567,6 +576,7 @@ void shell_annunciators(int updn, int shf, int prt, int run, int g, int rad)
     disp_print();
 }
 
+#ifndef ENV_RPN42 // RPN42: rpn42_calc.cpp
 int shell_low_battery()
 {
     int lowbat = 0;
@@ -577,6 +587,7 @@ int shell_low_battery()
     }
     return lowbat;
 }
+#endif
 
 int decimal_point = 1;
 
@@ -723,6 +734,12 @@ int main(int argc, char *argv[])
 
     return 0;
 }
+
+#elif defined(ENV_RPN42)
+
+// TeensyRPN42 board: OLED + key matrix + LEDs, see src/rpn42/
+void setup() { rpn42::calcSetup(); }
+void loop() { rpn42::calcLoop(); }
 
 #else
 

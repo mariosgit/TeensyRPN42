@@ -41,12 +41,14 @@ const char *shell_number_format()
 }
 
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 double shell_random_seed()
 {
     // Use a combination of analog reading and millis() to generate a seed
     randomSeed(analogRead(0) * millis());
     return ((double)random(0, 1000000) / 1000000.0);
 }
+#endif
 
 void shell_print(const char *text, int length,
                  const char *bits, int bytesperline,
@@ -62,11 +64,14 @@ void shell_beeper(int frequency, int duration)
     // tone(9, frequency, duration);
 }
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 int shell_wants_cpu()
 {
     return 0;
 }
+#endif
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp (RTC)
 void shell_get_time_date(uint4 *tim, uint4 *date, int *weekday)
 {
     // For a real implementation, you would use a real-time clock (RTC) module
@@ -76,7 +81,9 @@ void shell_get_time_date(uint4 *tim, uint4 *date, int *weekday)
     *date = 20150825;          // Fixed date for now
     *weekday = 2;              // Fixed weekday for now
 }
+#endif
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 uint4 shell_get_mem()
 {
 // For STM32F4, you can get an approximation of free memory
@@ -91,27 +98,34 @@ uint4 shell_get_mem()
     return 16 * 1024; // Returns default value if architecture is not recognized
 #endif
 }
+#endif
 
 uint4 shell_milliseconds()
 {
     return millis(); // Use Arduino's millis function
 }
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 void shell_request_timeout3(int delay)
 {
     // Arduino doesn't have a direct equivalent, but we can use delay if needed
     // delay(delay);
 }
+#endif
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 void shell_delay(int duration)
 {
     delay(duration); // Use Arduino's delay function
 }
+#endif
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_calc.cpp
 void shell_powerdown()
 {
     // Arduino-specific power management would go here if needed
 }
+#endif
 
 int4 shell_read_saved_state(void *buf, int4 bufsize)
 {

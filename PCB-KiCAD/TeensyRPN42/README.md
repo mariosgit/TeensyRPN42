@@ -83,6 +83,13 @@ Y4 (alternative 32.768 kHz footprint, fits the Reichelt IQD LFXTAL003000).
 - **5 V budget:** ≈ 0.6 A at 5 V from a 3.0 V battery. Limit LED brightness in firmware (total LED current
   ≲ 0.5 A). Soft-off / low-battery warning at ≈ 3.4 V (BAT_SENSE); the DW01 only cuts at ≈ 2.5 V.
 - **V-LED:** separate branch behind ferrite L3 with C53 22 µF at the feed point and 24 × 100 nF spread along the rows.
+- **LED glitches (found at bring-up, 2026-12):** random single LEDs flash in wrong colours when frames are sent
+  while the LEDs are lit. Their synchronous PWM current pulses (≈0.45 A for all 38, even at level 1) bounce
+  V-LED/GND and an LED misreads a bit; it is not the MCU timing (every SK6805 regenerates the signal).
+  **Firmware rules:** send a frame only when something changes, not as a constant refresh. Refreshing
+  continuously (e.g. every 30 ms) keeps causing glitches. Send an all-black frame right before every real
+  frame ("blank-first"), so the data travels through dark LEDs. Drive the chain with TIM2_CH3 + DMA (PB10).
+  Hardware options: bulk cap 100–470 µF on V-LED, 1 µF instead of the 100 nF, V-LED pour in a next revision.
   Ladder layout: one trunk on each side, one bus per key row, so most rows are fed from both ends.
 - **Filtering:** L1 + C6/C30 for VDDA, L2 + C13 for the OLED supply.
 - **Key matrix (no diodes):** drive only the active row low, all other rows hi-Z; columns are inputs with

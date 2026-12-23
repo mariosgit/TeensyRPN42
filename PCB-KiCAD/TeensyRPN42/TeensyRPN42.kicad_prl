@@ -118,15 +118,15 @@
   "project": {
     "files": [
       {
-        "name": "TeensyRPN42.kicad_pcb",
+        "name": "TeensyRPN42.kicad_sch",
         "open": true,
         "window": {
           "display": 0,
-          "maximized": false,
-          "pos_x": 367,
-          "pos_y": 40,
-          "size_x": 1336,
-          "size_y": 840
+          "maximized": true,
+          "pos_x": 94,
+          "pos_y": 107,
+          "size_x": 1612,
+          "size_y": 994
         }
       }
     ]
