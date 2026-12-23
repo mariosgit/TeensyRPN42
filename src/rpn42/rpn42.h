@@ -28,6 +28,13 @@ void ledSet(uint16_t i, uint8_t r, uint8_t g, uint8_t b);
 void ledFill(uint8_t r, uint8_t g, uint8_t b);
 void ledShow();
 
+// CPU clock 168, 84, 42 or 21 MHz (AHB prescaler; USB, J4 UART, LED timing and OLED SPI unaffected).
+// keep: the user's choice, kept in RTC backup register 3 and applied at start-up;
+// otherwise temporary (21 MHz while the calculator is off).
+bool cpuSetMhz(uint16_t mhz, bool keep);
+uint16_t cpuMhz();
+uint16_t cpuChosenMhz();
+
 void boost(bool on);
 float vbat(); // V, from BAT_SENSE
 float vbus(); // V, from VBUS_DET
@@ -49,10 +56,24 @@ void rtcGet(DateTime &t);
 bool rtcSet(const DateTime &t); // weekday is computed
 bool rtcIsSet();                // false until the time was set once (since power-up)
 const char *rtcSource();        // "LSE", "LSI"
+// RTC backup registers (kept like the RTC while 3V3 is up). 0 = DFU marker, 1 = "time set",
+// 2 = alarm (clock menu), 3 = CPU clock, 4 = "state loading" marker, 5 = game best score;
+// bkpWrite refuses 0 and 1.
+uint32_t bkpRead(uint8_t i);
+void bkpWrite(uint8_t i, uint32_t v);
+
+// ---- Free42 state in flash (rpn42_state.cpp)
+void stateLoad(bool skip);        // instead of core_init(); skip = Memory Clear
+void stateSave(const char *why);  // core_save_state() into flash (skipped when unchanged)
+bool stateHeader(int32_t &version, uint32_t &len);
+void stateClear();  // erase the saved state + reset (service menu CLR)
+void progExport();  // terminal 'P': all programs as hex (tools/rpn42_prog.py)
+bool progImport();  // terminal 'I<hex>.': add programs, then save the state
 
 // ---- calculator glue (rpn42_calc.cpp)
 void calcSetup();
 void calcLoop();
+void calcIdle(); // after calcLoop: sleep until the next interrupt unless a program is running
 void calcBlitter(const char *bits, int bytesperline, int x, int y, int width, int height);
 void calcAnnunciators(int updn, int shf, int prt, int run, int g, int rad);
 
@@ -61,6 +82,22 @@ bool menuActive();
 void menuEnter();
 bool menuKey(const KeyEvent &ev); // false: menu closed
 void menuLoop();
+
+// ---- clock menu (rpn42_clock.cpp): clock, countdown timer, alarm, set date + time
+bool clockActive();
+void clockEnter();
+bool clockKey(const KeyEvent &ev); // false: menu closed
+void clockLoop();                  // while the menu is open: display, ringing LEDs
+bool clockTick();                  // always (also when "off"): true when an alarm / the timer starts ringing
+bool clockAlarmOn();
+bool clockTimerRunning();
+bool clockRinging();
+
+// ---- BRICKS game (rpn42_game.cpp): SHIFT + hold DOWN
+bool gameActive();
+void gameEnter();
+bool gameKey(const KeyEvent &ev); // false: game closed
+void gameLoop();
 
 } // namespace rpn42
 

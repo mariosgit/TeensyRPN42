@@ -1,0 +1,1505 @@
+{
+"commands": [
+{
+"command": "parameters.add",
+"params": {
+"name": "cap_z",
+"expression": "9.72 mm",
+"comment": "keycap underside = Choc V1 stem top"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "cap_h",
+"expression": "2 mm",
+"comment": "plate thickness"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "cap_d",
+"expression": "15 mm",
+"comment": "keycap depth (y)"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "cap_r",
+"expression": "3 mm",
+"comment": "corner radius = case cap-hole r 3.5 - 0.5 gap"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "w1",
+"expression": "15 mm",
+"comment": "1u width"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "w125",
+"expression": "18.75 mm",
+"comment": "1.25u width"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "w2",
+"expression": "33.7 mm",
+"comment": "2u width (ENTER)"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "leg_w",
+"expression": "1.05 mm",
+"comment": "leg size x (tested STEP)"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "leg_d",
+"expression": "2.85 mm",
+"comment": "leg size y (tested STEP)"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "leg_pitch",
+"expression": "5.7 mm",
+"comment": "Choc stem leg spacing"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "leg_len",
+"expression": "3 mm",
+"comment": "straight leg length below plate"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "tip_len",
+"expression": "1 mm",
+"comment": "tapered tip length"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "tip_taper",
+"expression": "16.699 deg",
+"comment": "tip taper: 0.3 mm per side over 1 mm"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "legend_depth",
+"expression": "0.4 mm",
+"comment": "legend inlay depth (2nd colour)"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "txt_big",
+"expression": "5 mm",
+"comment": "cap height of digits / operators"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "txt_word",
+"expression": "3.2 mm",
+"comment": "cap height of words"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "txt_sym",
+"expression": "4.5 mm",
+"comment": "height of arrow symbols"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "shift_w",
+"expression": "10 mm",
+"comment": "shift patch width"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "shift_h",
+"expression": "5.5 mm",
+"comment": "shift patch height"
+}
+},
+{
+"command": "parameters.add",
+"params": {
+"name": "shift_r",
+"expression": "1.2 mm",
+"comment": "shift patch corner radius"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+56.73,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K11_SumPlus",
+"name": "Plate_K11_SumPlus"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+75.438,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K12_Inv",
+"name": "Plate_K12_Inv"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+94.146,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K13_Sqrt",
+"name": "Plate_K13_Sqrt"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+112.776,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K14_Log",
+"name": "Plate_K14_Log"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+131.572,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K15_Ln",
+"name": "Plate_K15_Ln"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+150.28,
+-120.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K16_Xeq",
+"name": "Plate_K16_Xeq"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+56.73,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K21_Sto",
+"name": "Plate_K21_Sto"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+75.438,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K22_Rcl",
+"name": "Plate_K22_Rcl"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+94.234,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K23_RDown",
+"name": "Plate_K23_RDown"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+112.864,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K24_Sin",
+"name": "Plate_K24_Sin"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+131.66,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K25_Cos",
+"name": "Plate_K25_Cos"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+150.28,
+-140.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K26_Tan",
+"name": "Plate_K26_Tan"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w2",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+65.698,
+-160.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K31_Enter",
+"name": "Plate_K31_Enter"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+94.146,
+-160.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K32_XY",
+"name": "Plate_K32_XY"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+113.03,
+-160.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K33_Chs",
+"name": "Plate_K33_Chs"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+131.826,
+-160.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K34_E",
+"name": "Plate_K34_E"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w1",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+150.368,
+-160.0,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K35_Bksp",
+"name": "Plate_K35_Bksp"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+58.332,
+-182.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K41_Up",
+"name": "Plate_K41_Up"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+80.938,
+-182.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K42_7",
+"name": "Plate_K42_7"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+103.544,
+-182.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K43_8",
+"name": "Plate_K43_8"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+126.062,
+-182.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K44_9",
+"name": "Plate_K44_9"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+148.668,
+-182.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K45_Div",
+"name": "Plate_K45_Div"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+58.332,
+-202.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K51_Down",
+"name": "Plate_K51_Down"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+80.938,
+-202.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K52_4",
+"name": "Plate_K52_4"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+103.544,
+-202.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K53_5",
+"name": "Plate_K53_5"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+126.15,
+-202.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K54_6",
+"name": "Plate_K54_6"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+148.668,
+-202.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K55_Mul",
+"name": "Plate_K55_Mul"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+58.41,
+-222.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K61_Shift",
+"name": "Plate_K61_Shift"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+80.938,
+-222.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K62_1",
+"name": "Plate_K62_1"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+103.544,
+-222.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K63_2",
+"name": "Plate_K63_2"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+126.15,
+-222.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K64_3",
+"name": "Plate_K64_3"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+148.588,
+-222.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K65_Minus",
+"name": "Plate_K65_Minus"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+58.41,
+-242.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K71_Exit",
+"name": "Plate_K71_Exit"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+80.938,
+-242.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K72_0",
+"name": "Plate_K72_0"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+103.544,
+-242.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K73_Dot",
+"name": "Plate_K73_Dot"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+126.15,
+-242.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K74_RS",
+"name": "Plate_K74_RS"
+}
+},
+{
+"command": "solid.box",
+"params": {
+"length": "w125",
+"width": "cap_d",
+"height": "cap_h",
+"center": [
+148.668,
+-242.626,
+"cap_z + cap_h/2"
+],
+"operation": "new_body",
+"body_name": "K75_Plus",
+"name": "Plate_K75_Plus"
+}
+},
+{
+"command": "solid.fillet",
+"params": {
+"edges": [
+[
+49.23,
+-127.5,
+10.72
+],
+[
+49.23,
+-112.5,
+10.72
+],
+[
+64.23,
+-127.5,
+10.72
+],
+[
+64.23,
+-112.5,
+10.72
+],
+[
+67.938,
+-127.5,
+10.72
+],
+[
+67.938,
+-112.5,
+10.72
+],
+[
+82.938,
+-127.5,
+10.72
+],
+[
+82.938,
+-112.5,
+10.72
+],
+[
+86.646,
+-127.5,
+10.72
+],
+[
+86.646,
+-112.5,
+10.72
+],
+[
+101.646,
+-127.5,
+10.72
+],
+[
+101.646,
+-112.5,
+10.72
+],
+[
+105.276,
+-127.5,
+10.72
+],
+[
+105.276,
+-112.5,
+10.72
+],
+[
+120.276,
+-127.5,
+10.72
+],
+[
+120.276,
+-112.5,
+10.72
+],
+[
+124.072,
+-127.5,
+10.72
+],
+[
+124.072,
+-112.5,
+10.72
+],
+[
+139.072,
+-127.5,
+10.72
+],
+[
+139.072,
+-112.5,
+10.72
+],
+[
+142.78,
+-127.5,
+10.72
+],
+[
+142.78,
+-112.5,
+10.72
+],
+[
+157.78,
+-127.5,
+10.72
+],
+[
+157.78,
+-112.5,
+10.72
+],
+[
+49.23,
+-147.5,
+10.72
+],
+[
+49.23,
+-132.5,
+10.72
+],
+[
+64.23,
+-147.5,
+10.72
+],
+[
+64.23,
+-132.5,
+10.72
+],
+[
+67.938,
+-147.5,
+10.72
+],
+[
+67.938,
+-132.5,
+10.72
+],
+[
+82.938,
+-147.5,
+10.72
+],
+[
+82.938,
+-132.5,
+10.72
+],
+[
+86.734,
+-147.5,
+10.72
+],
+[
+86.734,
+-132.5,
+10.72
+],
+[
+101.734,
+-147.5,
+10.72
+],
+[
+101.734,
+-132.5,
+10.72
+],
+[
+105.364,
+-147.5,
+10.72
+],
+[
+105.364,
+-132.5,
+10.72
+],
+[
+120.364,
+-147.5,
+10.72
+],
+[
+120.364,
+-132.5,
+10.72
+],
+[
+124.16,
+-147.5,
+10.72
+],
+[
+124.16,
+-132.5,
+10.72
+],
+[
+139.16,
+-147.5,
+10.72
+],
+[
+139.16,
+-132.5,
+10.72
+],
+[
+142.78,
+-147.5,
+10.72
+],
+[
+142.78,
+-132.5,
+10.72
+],
+[
+157.78,
+-147.5,
+10.72
+],
+[
+157.78,
+-132.5,
+10.72
+],
+[
+48.848,
+-167.5,
+10.72
+],
+[
+48.848,
+-152.5,
+10.72
+],
+[
+82.548,
+-167.5,
+10.72
+],
+[
+82.548,
+-152.5,
+10.72
+],
+[
+86.646,
+-167.5,
+10.72
+],
+[
+86.646,
+-152.5,
+10.72
+],
+[
+101.646,
+-167.5,
+10.72
+],
+[
+101.646,
+-152.5,
+10.72
+],
+[
+105.53,
+-167.5,
+10.72
+],
+[
+105.53,
+-152.5,
+10.72
+],
+[
+120.53,
+-167.5,
+10.72
+],
+[
+120.53,
+-152.5,
+10.72
+],
+[
+124.326,
+-167.5,
+10.72
+],
+[
+124.326,
+-152.5,
+10.72
+],
+[
+139.326,
+-167.5,
+10.72
+],
+[
+139.326,
+-152.5,
+10.72
+],
+[
+142.868,
+-167.5,
+10.72
+],
+[
+142.868,
+-152.5,
+10.72
+],
+[
+157.868,
+-167.5,
+10.72
+],
+[
+157.868,
+-152.5,
+10.72
+],
+[
+48.957,
+-190.126,
+10.72
+],
+[
+48.957,
+-175.126,
+10.72
+],
+[
+67.707,
+-190.126,
+10.72
+],
+[
+67.707,
+-175.126,
+10.72
+],
+[
+71.563,
+-190.126,
+10.72
+],
+[
+71.563,
+-175.126,
+10.72
+],
+[
+90.313,
+-190.126,
+10.72
+],
+[
+90.313,
+-175.126,
+10.72
+],
+[
+94.169,
+-190.126,
+10.72
+],
+[
+94.169,
+-175.126,
+10.72
+],
+[
+112.919,
+-190.126,
+10.72
+],
+[
+112.919,
+-175.126,
+10.72
+],
+[
+116.687,
+-190.126,
+10.72
+],
+[
+116.687,
+-175.126,
+10.72
+],
+[
+135.437,
+-190.126,
+10.72
+],
+[
+135.437,
+-175.126,
+10.72
+],
+[
+139.293,
+-190.126,
+10.72
+],
+[
+139.293,
+-175.126,
+10.72
+],
+[
+158.043,
+-190.126,
+10.72
+],
+[
+158.043,
+-175.126,
+10.72
+],
+[
+48.957,
+-210.126,
+10.72
+],
+[
+48.957,
+-195.126,
+10.72
+],
+[
+67.707,
+-210.126,
+10.72
+],
+[
+67.707,
+-195.126,
+10.72
+],
+[
+71.563,
+-210.126,
+10.72
+],
+[
+71.563,
+-195.126,
+10.72
+],
+[
+90.313,
+-210.126,
+10.72
+],
+[
+90.313,
+-195.126,
+10.72
+],
+[
+94.169,
+-210.126,
+10.72
+],
+[
+94.169,
+-195.126,
+10.72
+],
+[
+112.919,
+-210.126,
+10.72
+],
+[
+112.919,
+-195.126,
+10.72
+],
+[
+116.775,
+-210.126,
+10.72
+],
+[
+116.775,
+-195.126,
+10.72
+],
+[
+135.525,
+-210.126,
+10.72
+],
+[
+135.525,
+-195.126,
+10.72
+],
+[
+139.293,
+-210.126,
+10.72
+],
+[
+139.293,
+-195.126,
+10.72
+],
+[
+158.043,
+-210.126,
+10.72
+],
+[
+158.043,
+-195.126,
+10.72
+],
+[
+49.035,
+-230.126,
+10.72
+],
+[
+49.035,
+-215.126,
+10.72
+],
+[
+67.785,
+-230.126,
+10.72
+],
+[
+67.785,
+-215.126,
+10.72
+],
+[
+71.563,
+-230.126,
+10.72
+],
+[
+71.563,
+-215.126,
+10.72
+],
+[
+90.313,
+-230.126,
+10.72
+],
+[
+90.313,
+-215.126,
+10.72
+],
+[
+94.169,
+-230.126,
+10.72
+],
+[
+94.169,
+-215.126,
+10.72
+],
+[
+112.919,
+-230.126,
+10.72
+],
+[
+112.919,
+-215.126,
+10.72
+],
+[
+116.775,
+-230.126,
+10.72
+],
+[
+116.775,
+-215.126,
+10.72
+],
+[
+135.525,
+-230.126,
+10.72
+],
+[
+135.525,
+-215.126,
+10.72
+],
+[
+139.213,
+-230.126,
+10.72
+],
+[
+139.213,
+-215.126,
+10.72
+],
+[
+157.963,
+-230.126,
+10.72
+],
+[
+157.963,
+-215.126,
+10.72
+],
+[
+49.035,
+-250.126,
+10.72
+],
+[
+49.035,
+-235.126,
+10.72
+],
+[
+67.785,
+-250.126,
+10.72
+],
+[
+67.785,
+-235.126,
+10.72
+],
+[
+71.563,
+-250.126,
+10.72
+],
+[
+71.563,
+-235.126,
+10.72
+],
+[
+90.313,
+-250.126,
+10.72
+],
+[
+90.313,
+-235.126,
+10.72
+],
+[
+94.169,
+-250.126,
+10.72
+],
+[
+94.169,
+-235.126,
+10.72
+],
+[
+112.919,
+-250.126,
+10.72
+],
+[
+112.919,
+-235.126,
+10.72
+],
+[
+116.775,
+-250.126,
+10.72
+],
+[
+116.775,
+-235.126,
+10.72
+],
+[
+135.525,
+-250.126,
+10.72
+],
+[
+135.525,
+-235.126,
+10.72
+],
+[
+139.293,
+-250.126,
+10.72
+],
+[
+139.293,
+-235.126,
+10.72
+],
+[
+158.043,
+-250.126,
+10.72
+],
+[
+158.043,
+-235.126,
+10.72
+]
+],
+"radius": "cap_r",
+"name": "CapCorners"
+}
+}
+]
+}

@@ -739,7 +739,11 @@ int main(int argc, char *argv[])
 
 // TeensyRPN42 board: OLED + key matrix + LEDs, see src/rpn42/
 void setup() { rpn42::calcSetup(); }
-void loop() { rpn42::calcLoop(); }
+void loop()
+{
+    rpn42::calcLoop();
+    rpn42::calcIdle();
+}
 
 #else
 

@@ -22,6 +22,7 @@ DFU_ID = "0483:df11"
 
 
 CDC_VID, CDC_PID = 0x0483, 0x5740  # STM32duino USB CDC
+PRODUCT = "MegaRPN42"              # USB product string (platformio.ini USB_PRODUCT_STRING)
 
 
 def find_port():
@@ -45,7 +46,24 @@ def find_port():
         ports = sorted(glob.glob(f"/dev/cu.usbmodem{sn}*"))
         if ports:
             return ports[0]
-    return None
+    # Linux: ttyACM* whose USB device has our VID:PID (the number changes on replug
+    # while another program still holds the old one); prefer our product name
+    found = []
+    for tty in sorted(glob.glob("/sys/class/tty/ttyACM*")):
+        usb = os.path.dirname(os.path.realpath(os.path.join(tty, "device")))  # interface -> device
+        def attr(name):
+            try:
+                with open(os.path.join(usb, name)) as f:
+                    return f.read().strip()
+            except OSError:
+                return ""
+        if attr("idVendor") == f"{CDC_VID:04x}" and attr("idProduct") == f"{CDC_PID:04x}":
+            found.append((attr("product") != PRODUCT, "/dev/" + os.path.basename(tty)))
+    ours = [port for other, port in found if not other]
+    if ours:
+        return ours[0]
+    # old firmware without the name: only if it is the only 0483:5740 device
+    return found[0][1] if len(found) == 1 else None
 
 
 def open_port(path):
@@ -85,7 +103,7 @@ def dfu_present(dfu_util):
 def ask_dfu(attempt):
     port = find_port()
     if not port:
-        print("  board's USB serial (0483:5740) not found; set PORT=/dev/cu.usbmodem...")
+        print("  board's USB serial (0483:5740) not found; set PORT=/dev/ttyACM... or /dev/cu.usbmodem...")
         return
     print(f"asking the board on {port} to restart into DFU" + (" (again)" if attempt else ""))
     try:
@@ -121,6 +139,11 @@ def main():
     if len(sys.argv) == 4 and sys.argv[3]:
         os.environ["PORT"] = sys.argv[3]
 
+    if dfu_present(dfu_util) and find_port():
+        # our board is running (its serial port is there), so this DFU device is another
+        # board sitting in the ST bootloader (same 0483:df11, e.g. mbAMP2cube): don't flash it
+        print("another board is in DFU mode (0483:df11) while this one runs: unplug or reset it first")
+        sys.exit(1)
     if not dfu_present(dfu_util):
         for attempt in range(2):
             ask_dfu(attempt)

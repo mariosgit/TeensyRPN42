@@ -27,7 +27,12 @@ void shell_message(const char *message)
 
 const char *shell_platform()
 {
-    return NULL;
+    // written into the saved state (save_state dereferences it, so never NULL)
+#ifdef ENV_RPN42
+    return "TeensyRPN42";
+#else
+    return "Arduino";
+#endif
 }
 
 int shell_date_format()
@@ -139,6 +144,7 @@ int4 shell_read_saved_state(void *buf, int4 bufsize)
 extern "C"
 {
 
+#ifndef ENV_RPN42 // RPN42: src/rpn42/rpn42_state.cpp (state file in flash)
     int _unlink(const char *pathname)
     {
         return -1;
@@ -151,6 +157,7 @@ extern "C"
     {
         return -1;
     }
+#endif
 #ifdef ENV_TEENSY
 // #warning "Teensy does not support _write ?"
     int _write(int fd, const char buf, size_t count)

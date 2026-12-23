@@ -1,0 +1,3228 @@
+{
+"commands": [
+{
+"command": "sketch.create",
+"params": {
+"plane": "XY",
+"offset": "cap_z",
+"name": "LegSketch"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+53.879999999999995,
+-120.0
+],
+"corner": [
+54.404999999999994,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p5"
+],
+"type": "horizontal",
+"value": "56.73 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p5"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+59.58,
+-120.0
+],
+"corner": [
+60.105,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p10"
+],
+"type": "horizontal",
+"value": "56.73 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p10"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+72.58800000000001,
+-120.0
+],
+"corner": [
+73.11300000000001,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p15"
+],
+"type": "horizontal",
+"value": "75.438 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p15"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.288,
+-120.0
+],
+"corner": [
+78.813,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p20"
+],
+"type": "horizontal",
+"value": "75.438 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p20"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+91.296,
+-120.0
+],
+"corner": [
+91.82100000000001,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p25"
+],
+"type": "horizontal",
+"value": "94.146 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p25"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+96.996,
+-120.0
+],
+"corner": [
+97.521,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p30"
+],
+"type": "horizontal",
+"value": "94.146 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p30"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+109.926,
+-120.0
+],
+"corner": [
+110.45100000000001,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p35"
+],
+"type": "horizontal",
+"value": "112.776 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p35"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+115.62599999999999,
+-120.0
+],
+"corner": [
+116.151,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p40"
+],
+"type": "horizontal",
+"value": "112.776 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p40"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+128.722,
+-120.0
+],
+"corner": [
+129.247,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p45"
+],
+"type": "horizontal",
+"value": "131.572 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p45"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+134.422,
+-120.0
+],
+"corner": [
+134.947,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p50"
+],
+"type": "horizontal",
+"value": "131.572 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p50"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+147.43,
+-120.0
+],
+"corner": [
+147.955,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p55"
+],
+"type": "horizontal",
+"value": "150.28 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p55"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+153.13,
+-120.0
+],
+"corner": [
+153.655,
+-118.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p60"
+],
+"type": "horizontal",
+"value": "150.28 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p60"
+],
+"type": "vertical",
+"value": "120.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+53.879999999999995,
+-140.0
+],
+"corner": [
+54.404999999999994,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p65"
+],
+"type": "horizontal",
+"value": "56.73 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p65"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+59.58,
+-140.0
+],
+"corner": [
+60.105,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p70"
+],
+"type": "horizontal",
+"value": "56.73 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p70"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+72.58800000000001,
+-140.0
+],
+"corner": [
+73.11300000000001,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p75"
+],
+"type": "horizontal",
+"value": "75.438 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p75"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.288,
+-140.0
+],
+"corner": [
+78.813,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p80"
+],
+"type": "horizontal",
+"value": "75.438 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p80"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+91.384,
+-140.0
+],
+"corner": [
+91.909,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p85"
+],
+"type": "horizontal",
+"value": "94.234 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p85"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+97.08399999999999,
+-140.0
+],
+"corner": [
+97.609,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p90"
+],
+"type": "horizontal",
+"value": "94.234 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p90"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+110.01400000000001,
+-140.0
+],
+"corner": [
+110.53900000000002,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p95"
+],
+"type": "horizontal",
+"value": "112.864 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p95"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+115.714,
+-140.0
+],
+"corner": [
+116.239,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p100"
+],
+"type": "horizontal",
+"value": "112.864 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p100"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+128.81,
+-140.0
+],
+"corner": [
+129.335,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p105"
+],
+"type": "horizontal",
+"value": "131.66 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p105"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+134.51,
+-140.0
+],
+"corner": [
+135.035,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p110"
+],
+"type": "horizontal",
+"value": "131.66 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p110"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+147.43,
+-140.0
+],
+"corner": [
+147.955,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p115"
+],
+"type": "horizontal",
+"value": "150.28 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p115"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+153.13,
+-140.0
+],
+"corner": [
+153.655,
+-138.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p120"
+],
+"type": "horizontal",
+"value": "150.28 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p120"
+],
+"type": "vertical",
+"value": "140.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+62.84799999999999,
+-160.0
+],
+"corner": [
+63.37299999999999,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p125"
+],
+"type": "horizontal",
+"value": "65.698 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p125"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+68.54799999999999,
+-160.0
+],
+"corner": [
+69.073,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p130"
+],
+"type": "horizontal",
+"value": "65.698 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p130"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+91.296,
+-160.0
+],
+"corner": [
+91.82100000000001,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p135"
+],
+"type": "horizontal",
+"value": "94.146 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p135"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+96.996,
+-160.0
+],
+"corner": [
+97.521,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p140"
+],
+"type": "horizontal",
+"value": "94.146 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p140"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+110.18,
+-160.0
+],
+"corner": [
+110.70500000000001,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p145"
+],
+"type": "horizontal",
+"value": "113.03 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p145"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+115.88,
+-160.0
+],
+"corner": [
+116.405,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p150"
+],
+"type": "horizontal",
+"value": "113.03 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p150"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+128.976,
+-160.0
+],
+"corner": [
+129.501,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p155"
+],
+"type": "horizontal",
+"value": "131.826 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p155"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+134.676,
+-160.0
+],
+"corner": [
+135.201,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p160"
+],
+"type": "horizontal",
+"value": "131.826 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p160"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+147.518,
+-160.0
+],
+"corner": [
+148.043,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p165"
+],
+"type": "horizontal",
+"value": "150.368 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p165"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+153.218,
+-160.0
+],
+"corner": [
+153.743,
+-158.575
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p170"
+],
+"type": "horizontal",
+"value": "150.368 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p170"
+],
+"type": "vertical",
+"value": "160.0 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+55.482,
+-182.626
+],
+"corner": [
+56.007,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p175"
+],
+"type": "horizontal",
+"value": "58.332 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p175"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+61.182,
+-182.626
+],
+"corner": [
+61.707,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p180"
+],
+"type": "horizontal",
+"value": "58.332 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p180"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.08800000000001,
+-182.626
+],
+"corner": [
+78.61300000000001,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p185"
+],
+"type": "horizontal",
+"value": "80.938 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p185"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+83.788,
+-182.626
+],
+"corner": [
+84.313,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p190"
+],
+"type": "horizontal",
+"value": "80.938 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p190"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+100.694,
+-182.626
+],
+"corner": [
+101.21900000000001,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p195"
+],
+"type": "horizontal",
+"value": "103.544 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p195"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+106.39399999999999,
+-182.626
+],
+"corner": [
+106.919,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p200"
+],
+"type": "horizontal",
+"value": "103.544 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p200"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+123.212,
+-182.626
+],
+"corner": [
+123.73700000000001,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p205"
+],
+"type": "horizontal",
+"value": "126.062 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p205"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+128.912,
+-182.626
+],
+"corner": [
+129.437,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p210"
+],
+"type": "horizontal",
+"value": "126.062 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p210"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+145.818,
+-182.626
+],
+"corner": [
+146.34300000000002,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p215"
+],
+"type": "horizontal",
+"value": "148.668 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p215"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+151.518,
+-182.626
+],
+"corner": [
+152.043,
+-181.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p220"
+],
+"type": "horizontal",
+"value": "148.668 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p220"
+],
+"type": "vertical",
+"value": "182.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+55.482,
+-202.626
+],
+"corner": [
+56.007,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p225"
+],
+"type": "horizontal",
+"value": "58.332 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p225"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+61.182,
+-202.626
+],
+"corner": [
+61.707,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p230"
+],
+"type": "horizontal",
+"value": "58.332 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p230"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.08800000000001,
+-202.626
+],
+"corner": [
+78.61300000000001,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p235"
+],
+"type": "horizontal",
+"value": "80.938 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p235"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+83.788,
+-202.626
+],
+"corner": [
+84.313,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p240"
+],
+"type": "horizontal",
+"value": "80.938 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p240"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+100.694,
+-202.626
+],
+"corner": [
+101.21900000000001,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p245"
+],
+"type": "horizontal",
+"value": "103.544 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p245"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+106.39399999999999,
+-202.626
+],
+"corner": [
+106.919,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p250"
+],
+"type": "horizontal",
+"value": "103.544 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p250"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+123.30000000000001,
+-202.626
+],
+"corner": [
+123.82500000000002,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p255"
+],
+"type": "horizontal",
+"value": "126.15 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p255"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+129.0,
+-202.626
+],
+"corner": [
+129.525,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p260"
+],
+"type": "horizontal",
+"value": "126.15 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p260"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+145.818,
+-202.626
+],
+"corner": [
+146.34300000000002,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p265"
+],
+"type": "horizontal",
+"value": "148.668 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p265"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+151.518,
+-202.626
+],
+"corner": [
+152.043,
+-201.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p270"
+],
+"type": "horizontal",
+"value": "148.668 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p270"
+],
+"type": "vertical",
+"value": "202.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+55.559999999999995,
+-222.626
+],
+"corner": [
+56.084999999999994,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p275"
+],
+"type": "horizontal",
+"value": "58.41 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p275"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+61.26,
+-222.626
+],
+"corner": [
+61.785,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p280"
+],
+"type": "horizontal",
+"value": "58.41 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p280"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.08800000000001,
+-222.626
+],
+"corner": [
+78.61300000000001,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p285"
+],
+"type": "horizontal",
+"value": "80.938 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p285"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+83.788,
+-222.626
+],
+"corner": [
+84.313,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p290"
+],
+"type": "horizontal",
+"value": "80.938 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p290"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+100.694,
+-222.626
+],
+"corner": [
+101.21900000000001,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p295"
+],
+"type": "horizontal",
+"value": "103.544 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p295"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+106.39399999999999,
+-222.626
+],
+"corner": [
+106.919,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p300"
+],
+"type": "horizontal",
+"value": "103.544 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p300"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+123.30000000000001,
+-222.626
+],
+"corner": [
+123.82500000000002,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p305"
+],
+"type": "horizontal",
+"value": "126.15 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p305"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+129.0,
+-222.626
+],
+"corner": [
+129.525,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p310"
+],
+"type": "horizontal",
+"value": "126.15 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p310"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+145.738,
+-222.626
+],
+"corner": [
+146.263,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p315"
+],
+"type": "horizontal",
+"value": "148.588 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p315"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+151.438,
+-222.626
+],
+"corner": [
+151.963,
+-221.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p320"
+],
+"type": "horizontal",
+"value": "148.588 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p320"
+],
+"type": "vertical",
+"value": "222.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+55.559999999999995,
+-242.626
+],
+"corner": [
+56.084999999999994,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p325"
+],
+"type": "horizontal",
+"value": "58.41 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p325"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+61.26,
+-242.626
+],
+"corner": [
+61.785,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p330"
+],
+"type": "horizontal",
+"value": "58.41 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p330"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+78.08800000000001,
+-242.626
+],
+"corner": [
+78.61300000000001,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p335"
+],
+"type": "horizontal",
+"value": "80.938 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p335"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+83.788,
+-242.626
+],
+"corner": [
+84.313,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p340"
+],
+"type": "horizontal",
+"value": "80.938 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p340"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+100.694,
+-242.626
+],
+"corner": [
+101.21900000000001,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p345"
+],
+"type": "horizontal",
+"value": "103.544 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p345"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+106.39399999999999,
+-242.626
+],
+"corner": [
+106.919,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p350"
+],
+"type": "horizontal",
+"value": "103.544 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p350"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+123.30000000000001,
+-242.626
+],
+"corner": [
+123.82500000000002,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p355"
+],
+"type": "horizontal",
+"value": "126.15 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p355"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+129.0,
+-242.626
+],
+"corner": [
+129.525,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p360"
+],
+"type": "horizontal",
+"value": "126.15 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p360"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+145.818,
+-242.626
+],
+"corner": [
+146.34300000000002,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p365"
+],
+"type": "horizontal",
+"value": "148.668 mm - leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p365"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.draw.dimensioned",
+"params": {
+"command": "sketch.rectangle.center",
+"params": {
+"center": [
+151.518,
+-242.626
+],
+"corner": [
+152.043,
+-241.201
+]
+},
+"dimensions": {
+"width": "leg_w",
+"height": "leg_d"
+}
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p370"
+],
+"type": "horizontal",
+"value": "148.668 mm + leg_pitch/2"
+}
+},
+{
+"command": "sketch.dimension",
+"params": {
+"entities": [
+"origin",
+"p370"
+],
+"type": "vertical",
+"value": "242.626 mm"
+}
+},
+{
+"command": "sketch.solve",
+"params": {}
+},
+{
+"command": "sketch.finish",
+"params": {}
+},
+{
+"command": "solid.extrude",
+"params": {
+"sketch": "LegSketch",
+"distance": "leg_len",
+"direction": "negative",
+"operation": "join",
+"targets": [
+"K11_SumPlus",
+"K12_Inv",
+"K13_Sqrt",
+"K14_Log",
+"K15_Ln",
+"K16_Xeq",
+"K21_Sto",
+"K22_Rcl",
+"K23_RDown",
+"K24_Sin",
+"K25_Cos",
+"K26_Tan",
+"K31_Enter",
+"K32_XY",
+"K33_Chs",
+"K34_E",
+"K35_Bksp",
+"K41_Up",
+"K42_7",
+"K43_8",
+"K44_9",
+"K45_Div",
+"K51_Down",
+"K52_4",
+"K53_5",
+"K54_6",
+"K55_Mul",
+"K61_Shift",
+"K62_1",
+"K63_2",
+"K64_3",
+"K65_Minus",
+"K71_Exit",
+"K72_0",
+"K73_Dot",
+"K74_RS",
+"K75_Plus"
+],
+"name": "Legs"
+}
+},
+{
+"command": "solid.extrude",
+"params": {
+"sketch": "LegSketch",
+"distance": "tip_len",
+"direction": "negative",
+"start_offset": "-leg_len",
+"taper": "-tip_taper",
+"operation": "join",
+"targets": [
+"K11_SumPlus",
+"K12_Inv",
+"K13_Sqrt",
+"K14_Log",
+"K15_Ln",
+"K16_Xeq",
+"K21_Sto",
+"K22_Rcl",
+"K23_RDown",
+"K24_Sin",
+"K25_Cos",
+"K26_Tan",
+"K31_Enter",
+"K32_XY",
+"K33_Chs",
+"K34_E",
+"K35_Bksp",
+"K41_Up",
+"K42_7",
+"K43_8",
+"K44_9",
+"K45_Div",
+"K51_Down",
+"K52_4",
+"K53_5",
+"K54_6",
+"K55_Mul",
+"K61_Shift",
+"K62_1",
+"K63_2",
+"K64_3",
+"K65_Minus",
+"K71_Exit",
+"K72_0",
+"K73_Dot",
+"K74_RS",
+"K75_Plus"
+],
+"name": "LegTips"
+}
+}
+]
+}

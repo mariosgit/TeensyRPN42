@@ -75,6 +75,11 @@ static void render()
     if (ann.prt) d.drawStr(70, 9, "PRT");
     if (ann.run) d.drawStr(100, 9, "RUN");
     if (ann.bat) d.drawStr(135, 9, "BAT");
+    if (clockAlarmOn()) d.drawStr(160, 9, "ALM");
+    if (clockTimerRunning()) { // hourglass
+        d.drawTriangle(182, 0, 189, 0, 185, 4);
+        d.drawTriangle(182, 9, 189, 9, 185, 5);
+    }
     if (ann.g) d.drawStr(196, 9, "GRAD");
     else if (ann.rad) d.drawStr(196, 9, "RAD");
     { // clock (HH:MM), redrawn on the minute
@@ -179,6 +184,18 @@ static uint32_t tRepeat = 0, tTimeout1 = 0, tTimeout2 = 0, tTimeout3 = 0;
 static bool t1Armed = false, t2Armed = false, t3Armed = false;
 static bool poweredOff = false;
 
+// Auto off (OLED burn-in, LEDs): after AUTO_OFF_MS without a key, like the HP-42S. Not while a
+// program runs or pauses, the service menu is open, an alarm / the timer rings, or with flag 44
+// ("continuous on", XEQ "ON"). Timer and alarm keep running while off.
+static const uint32_t AUTO_OFF_MS = 10UL * 60 * 1000;
+static uint32_t tActivity = 0;
+
+// Time slice for the core: a running program / SOLVE / integration returns from core_keydown()
+// after CORE_SLICE_MS (shell_wants_cpu), so the display, keys, timer and alarm get served, and
+// the next calcLoop continues it with core_keydown(0).
+static const uint32_t CORE_SLICE_MS = 100;
+static uint32_t tSlice = 0;
+
 static void cancelTimeout3()
 {
     if (t3Armed) {
@@ -241,19 +258,25 @@ static void keyTimers()
     }
 }
 
+static bool savePending = false; // save the state in calcLoop (powerOff can run inside the core)
+
 static void powerOff()
 {
     poweredOff = true;
+    savePending = true;
     oledPower(false);
     ledFill(0, 0, 0);
     ledShow();
     boost(false);
+    cpuSetMhz(21, false); // slowest clock while off (keys, timer, alarm still served)
     printf("power off (any key wakes up)\r\n");
 }
 
 static void powerOn()
 {
     poweredOff = false;
+    tActivity = millis();
+    cpuSetMhz(cpuChosenMhz(), false);
     boost(true);
     oledPower(true);
     keepRunning = core_powercycle();
@@ -261,9 +284,11 @@ static void powerOn()
     printf("power on\r\n");
 }
 
-// ---------------------------------------------------------------- service menu hook
-static bool exitPending = false; // SHIFT EXIT held: menu after 1 s, OFF if released earlier
-static uint32_t tExitDown = 0;
+// ---------------------------------------------------------------- service / clock menu hooks
+// SHIFT EXIT held 1 s: service menu (short press: OFF). SHIFT UP held 1 s: clock menu (short: BST).
+// SHIFT DOWN held 1 s: BRICKS game (short: SHIFT DOWN as usual).
+static uint8_t holdCode = 0; // 33, 18 or 23 while such a press is pending
+static uint32_t tHoldDown = 0;
 
 static void leaveMenu()
 {
@@ -329,7 +354,14 @@ void calcSetup()
     delay(300);
     printf("\r\nTeensyRPN42 Free42, SYSCLK %lu Hz\r\n", SystemCoreClock);
     printTime("clock");
-    core_init(0, 0, NULL, 0);
+    // hold <- while starting: Memory Clear (start without the saved state)
+    bool clear = false;
+    for (uint32_t t0 = millis(); millis() - t0 < 60;) {
+        KeyEvent ev;
+        if (pollKey(ev) && ev.down && keyCode(ev.row, ev.col) == 17)
+            clear = true;
+    }
+    stateLoad(clear);
     keepRunning = core_powercycle();
     ledDirty = true;
 }
@@ -338,6 +370,32 @@ void calcLoop()
 {
     static uint32_t tRender = 0, tClock = 0;
     static int lastShift = -1;
+    static bool lastAlm = false, lastTmr = false;
+    tSlice = millis();
+
+    if (savePending) { // after OFF / auto off, outside any core call
+        savePending = false;
+        stateSave("off");
+    }
+
+    // timer / alarm (also while off): ringing opens the clock menu
+    if (clockTick()) {
+        if (poweredOff)
+            powerOn();
+        if (menuActive()) {
+            KeyEvent ex{6, 0, true}; // EXIT
+            menuKey(ex);
+        }
+        if (gameActive()) {
+            KeyEvent ex{6, 0, true}; // EXIT
+            gameKey(ex);
+        }
+        holdCode = 0;
+        keyUp();
+        heldRow = 0xFF;
+        if (!clockActive())
+            clockEnter();
+    }
 
     // keys from the matrix
     KeyEvent ev;
@@ -346,6 +404,17 @@ void calcLoop()
         printf("%s R%u C%u %s (%d)\r\n", ev.down ? "DOWN" : "up  ", ev.row + 1, ev.col, keyName(ev.row, ev.col), code);
         if (!code)
             continue;
+        tActivity = millis();
+        if (clockActive()) {
+            if (!clockKey(ev))
+                leaveMenu();
+            continue;
+        }
+        if (gameActive()) {
+            if (!gameKey(ev))
+                leaveMenu();
+            continue;
+        }
         if (menuActive()) {
             if (!menuKey(ev))
                 leaveMenu();
@@ -359,42 +428,50 @@ void calcLoop()
         }
         if (ev.down) {
             keyUp(); // one key at a time
-            exitPending = false;
+            holdCode = 0;
             heldRow = ev.row;
             heldCol = ev.col;
-            if (code == 33 && ann.shf) { // SHIFT EXIT: OFF on a short press, service menu after 1 s
-                exitPending = true;
-                tExitDown = millis();
+            if ((code == 33 || code == 18 || code == 23) && ann.shf) { // SHIFT EXIT / UP / DOWN: after 1 s
+                holdCode = code;
+                tHoldDown = millis();
             } else
                 keyDown(code);
         } else if (ev.row == heldRow && ev.col == heldCol) {
             heldRow = 0xFF;
-            if (exitPending) { // short press: OFF as usual
-                exitPending = false;
-                keyDown(33);
+            if (holdCode) { // short press: OFF / BST / SHIFT DOWN as usual
+                keyDown(holdCode);
+                holdCode = 0;
             }
             keyUp();
         }
         ledDirty = true;
     }
-    if (exitPending && millis() - tExitDown >= 1000) {
-        exitPending = false;
+    if (holdCode && millis() - tHoldDown >= 1000) {
+        const uint8_t which = holdCode;
+        holdCode = 0;
         heldRow = 0xFF;
         keyDown(28); // clear SHIFT in the core
         keyUp();
-        menuEnter();
+        if (which == 33)
+            menuEnter();
+        else if (which == 18)
+            clockEnter();
+        else
+            gameEnter();
     }
 
     // keys from the terminal (USB / J4): press + release; 'B' = reboot into DFU, 'L' = LED identify
     while (Serial.available()) {
         int ch = Serial.read();
+        tActivity = millis();
         if (ch == 'B') { // works everywhere (also in the service menu): tools/dfu_upload.py
+            stateSave("before DFU");
             printf("rebooting into DFU (0483:df11)\r\n");
             Serial.flush();
             delay(100);
             rebootToBootloader();
         }
-        if (ch == 'M' && !poweredOff) {
+        if (ch == 'M' && !poweredOff && !clockActive() && !gameActive()) {
             if (menuActive()) {
                 KeyEvent ex{6, 0, true}; // EXIT
                 menuKey(ex);
@@ -407,7 +484,26 @@ void calcLoop()
             setTimeFromSerial();
             continue;
         }
-        if (menuActive())
+        if (ch == 'S') { // save the Free42 state to flash now
+            stateSave("terminal");
+            lcdDirty = true;
+            continue;
+        }
+        if (ch == 'P') { // export all programs (tools/rpn42_prog.py get)
+            progExport();
+            continue;
+        }
+        if (ch == 'I') { // import programs: I<hex>. (tools/rpn42_prog.py put)
+            if (poweredOff || menuActive() || clockActive() || gameActive()) {
+                printf("RAW ERROR import: calculator off or in a menu\r\n");
+                continue;
+            }
+            keyUp();
+            progImport();
+            lcdDirty = true;
+            continue;
+        }
+        if (menuActive() || clockActive() || gameActive())
             continue;
         if (ch == 'L') {
             ledIdentify();
@@ -421,8 +517,36 @@ void calcLoop()
         }
     }
 
+    // auto off
+    if (!poweredOff) {
+        const uint32_t now = millis();
+        if (keepRunning || curKey || t3Armed || holdCode || menuActive() || clockRinging() || shell_always_on(-1))
+            tActivity = now;
+        else if (now - tActivity >= AUTO_OFF_MS) {
+            printf("auto off after %lu min without a key\r\n", AUTO_OFF_MS / 60000);
+            KeyEvent ex{6, 0, true}; // EXIT closes the clock menu / the game
+            if (clockActive()) {
+                clockKey(ex);
+                leaveMenu();
+            }
+            if (gameActive()) {
+                gameKey(ex);
+                leaveMenu();
+            }
+            powerOff();
+        }
+    }
+
     if (menuActive()) {
         menuLoop();
+        return;
+    }
+    if (clockActive()) {
+        clockLoop();
+        return;
+    }
+    if (gameActive()) {
+        gameLoop();
         return;
     }
 
@@ -449,14 +573,26 @@ void calcLoop()
         tClock = now;
         DateTime t;
         rtcGet(t);
-        if (t.min != shownMinute)
+        if (t.min != shownMinute || clockAlarmOn() != lastAlm || clockTimerRunning() != lastTmr)
             lcdDirty = true;
+        lastAlm = clockAlarmOn();
+        lastTmr = clockTimerRunning();
     }
     if (lcdDirty && !poweredOff && now - tRender >= 20) {
         tRender = now;
         lcdDirty = false;
         render();
     }
+}
+
+// Sleep (WFI) until the next interrupt: SysTick every 1 ms, USB, ... Everything here polls with
+// millis() at >= 1 ms steps, so only a running program needs the CPU flat out.
+static inline void sleepTick() { __WFI(); }
+
+void calcIdle()
+{
+    if (!keepRunning || poweredOff || menuActive() || clockActive() || gameActive())
+        sleepTick();
 }
 
 } // namespace rpn42
@@ -470,7 +606,7 @@ void shell_request_timeout3(int delay)
 
 bool shell_wants_cpu()
 {
-    return rpn42::anyKeyActivity() || Serial.available();
+    return rpn42::anyKeyActivity() || Serial.available() || millis() - rpn42::tSlice >= rpn42::CORE_SLICE_MS;
 }
 
 void shell_delay(int duration)
@@ -481,7 +617,7 @@ void shell_delay(int duration)
             rpn42::lcdDirty = false;
             rpn42::render();
         }
-        delay(5);
+        rpn42::sleepTick();
     }
 }
 

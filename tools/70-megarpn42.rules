@@ -1,0 +1,9 @@
+# MegaRPN42 (TeensyRPN42 board) on Linux
+#   sudo cp tools/70-megarpn42.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+#
+# - /dev/megarpn42: fixed name for the USB serial, whatever ttyACM number the kernel hands out
+#   (it skips a number while a program still holds the old one open during a replug)
+# - ModemManager must not probe it (it would send AT commands, 'T' = time command)
+# - uaccess: the logged-in user may open it without the uucp group
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", ATTRS{product}=="MegaRPN42", SYMLINK+="megarpn42", TAG+="uaccess"
+ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", ENV{ID_MM_DEVICE_IGNORE}="1"

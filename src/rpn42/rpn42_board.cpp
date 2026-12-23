@@ -50,7 +50,11 @@ const char *keyName(uint8_t r, uint8_t c) { return KEYNAMES[keyCode(r, c)]; }
 // ---------------------------------------------------------------- objects
 static U8G2_SSD1322_NHD_256X64_F_4W_HW_SPI oled(U8G2_R2, // module mounted rotated 180 deg
                                                 PIN_OLED_CS, PIN_OLED_DC, U8X8_PIN_NONE);
+#if STM32_CORE_VERSION_MAJOR >= 3 // STM32duino 3.x (ArduinoCore-API): HardwareSerial is abstract, the UART class is Uart
+static Uart uart2(PA3, PA2); // J4
+#else
 static HardwareSerial uart2(PA3, PA2); // J4
+#endif
 
 void *oledHandle() { return &oled; }
 void oledPower(bool on) { oled.setPowerSave(on ? 0 : 1); }
@@ -152,8 +156,12 @@ extern "C" void SystemClock_Config(void)
 
 // ---------------------------------------------------------------- stdout -> USB CDC + J4
 // The core's default _write goes to the debug UART on PA0/PA1, which are the ADC pins here.
+extern "C" int rpn42_state_write(const char *ptr, int len); // rpn42_state.cpp: the Free42 state "file"
+
 extern "C" int _write(int file, char *ptr, int len)
 {
+    if (file == 3)
+        return rpn42_state_write(ptr, len);
     if (file == 1 || file == 2) {
         Serial.write((const uint8_t *)ptr, len);
         rpn42::uart2.write((const uint8_t *)ptr, len);
@@ -283,6 +291,15 @@ bool rtcSet(const DateTime &t)
 bool rtcIsSet() { return RTC->BKP1R == RTC_SET_MAGIC; }
 const char *rtcSource() { return rtcSrc; }
 
+uint32_t bkpRead(uint8_t i) { return i < 20 ? (&RTC->BKP0R)[i] : 0; }
+void bkpWrite(uint8_t i, uint32_t v)
+{
+    if (i < 2 || i >= 20) // BKP0R DFU marker, BKP1R "time set"
+        return;
+    backupAccess(true);
+    (&RTC->BKP0R)[i] = v;
+}
+
 
 // ---------------------------------------------------------------- LEDs: TIM2_CH3 PWM + DMA1 Stream1 Ch3
 static const uint16_t T0H_NS = 300, T1H_NS = 600, BIT_NS = 1250; // SK6805
@@ -290,7 +307,8 @@ static const uint16_t DMA_LEAD = 2, DMA_TRAIL = 80;              // low slots, r
 static const uint16_t DMA_SLOTS = DMA_LEAD + LED_COUNT * 24 + DMA_TRAIL;
 static uint32_t dmaBuf[DMA_SLOTS]; // 32-bit: TIM2 is 32 bit, 16-bit DMA writes get duplicated
 static uint8_t ledPx[LED_COUNT * 3]; // GRB wire order
-static inline uint32_t timTicks(uint16_t ns) { return (uint32_t)ns * 84 / 1000; } // TIM2 @ 84 MHz
+static uint32_t timMhz = 84; // TIM2 clock: PCLK1, x2 when APB1 is divided (set by cpuSetMhz)
+static inline uint32_t timTicks(uint16_t ns) { return ((uint32_t)ns * timMhz + 500) / 1000; }
 
 static void dmaInit()
 {
@@ -374,6 +392,54 @@ void ledShow()
     dmaWait();
     dmaSend(ledPx);
 }
+
+// ---------------------------------------------------------------- CPU clock (runtime)
+// Only the AHB prescaler changes: the PLL keeps running (USB 48 MHz from PLLQ untouched).
+// 21 MHz is the floor: USB OTG FS needs HCLK >= 14.2 MHz. TIM2 (LED timing), SPI1 (OLED) and the
+// J4 UART are set up again for the new bus clocks; HAL_RCC_ClockConfig updates SystemCoreClock
+// and SysTick (millis, micros) and the flash wait states.
+static const uint32_t CPU_MAGIC = 0xC9;
+static uint16_t cpuNow = 168, cpuChosen = 168;
+
+bool cpuSetMhz(uint16_t mhz, bool keep)
+{
+    RCC_ClkInitTypeDef clk = {};
+    clk.ClockType = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK | RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+    clk.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+    uint32_t ws; // flash wait states at 3.3 V: 30 MHz per wait state
+    switch (mhz) {
+    case 168: clk.AHBCLKDivider = RCC_SYSCLK_DIV1; clk.APB1CLKDivider = RCC_HCLK_DIV4; clk.APB2CLKDivider = RCC_HCLK_DIV2; ws = FLASH_LATENCY_5; break;
+    case 84:  clk.AHBCLKDivider = RCC_SYSCLK_DIV2; clk.APB1CLKDivider = RCC_HCLK_DIV2; clk.APB2CLKDivider = RCC_HCLK_DIV1; ws = FLASH_LATENCY_2; break;
+    case 42:  clk.AHBCLKDivider = RCC_SYSCLK_DIV4; clk.APB1CLKDivider = RCC_HCLK_DIV1; clk.APB2CLKDivider = RCC_HCLK_DIV1; ws = FLASH_LATENCY_1; break;
+    case 21:  clk.AHBCLKDivider = RCC_SYSCLK_DIV8; clk.APB1CLKDivider = RCC_HCLK_DIV1; clk.APB2CLKDivider = RCC_HCLK_DIV1; ws = FLASH_LATENCY_0; break;
+    default: return false;
+    }
+    if ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) // HSE/PLL start failed at boot: leave it alone
+        return false;
+    if (keep) {
+        cpuChosen = mhz;
+        bkpWrite(3, CPU_MAGIC << 24 | mhz);
+    }
+    if (mhz == cpuNow)
+        return true;
+    dmaWait(); // no LED frame on the wire while TIM2 changes
+    uart2.flush();
+    if (HAL_RCC_ClockConfig(&clk, ws) != HAL_OK)
+        return false;
+    cpuNow = mhz;
+    timMhz = HAL_RCC_GetPCLK1Freq() / 1000000 * ((RCC->CFGR & RCC_CFGR_PPRE1_2) ? 2 : 1);
+    TIM2->ARR = timTicks(BIT_NS) - 1;
+    TIM2->EGR = TIM_EGR_UG;
+    // SPI1 sits on APB2: the library only re-inits on a settings change, so change them once;
+    // U8g2's next transfer then sets its own clock again from the new PCLK2.
+    SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
+    SPI.endTransaction();
+    uart2.begin(115200); // baud divider from the new PCLK1
+    return true;
+}
+
+uint16_t cpuMhz() { return cpuNow; }
+uint16_t cpuChosenMhz() { return cpuChosen; }
 
 void boost(bool on)
 {
@@ -472,6 +538,9 @@ void boardInit()
     dmaInit();
     boost(true);
     rtcInit();
+    const uint32_t cpu = bkpRead(3); // CPU clock chosen in the service menu
+    if (cpu >> 24 == CPU_MAGIC)
+        cpuSetMhz(cpu & 0xFFFF, true);
 }
 
 } // namespace rpn42

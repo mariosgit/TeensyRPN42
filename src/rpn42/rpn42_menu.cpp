@@ -31,17 +31,18 @@ static const uint8_t ROW_FIRST[8] = {0, 6, 12, 18, 23, 28, 33, 38}; // first LED
 // ---- menu pages: 6 labels each (top-row keys)
 enum Act : uint8_t { A_NONE, A_SOLID, A_RAINBOW, A_BREATHE, A_SCANNER, A_TWINKLE, A_WALK,
                      A_COLOR, A_BRI_DN, A_BRI_UP, A_SPD_DN, A_SPD_UP, A_OFF,
-                     A_BLINK, A_ROW, A_RAINBOW_FIX };
+                     A_BLINK, A_ROW, A_RAINBOW_FIX, A_CPU, A_CLR };
 struct Item { const char *label; Act act; };
 static const Item PAGES[][6] = {
     {{"SOLID", A_SOLID}, {"RAINB", A_RAINBOW}, {"BREAT", A_BREATHE}, {"SCAN", A_SCANNER}, {"TWINK", A_TWINKLE}, {"WALK", A_WALK}},
     {{"COLOR", A_COLOR}, {"BRI-", A_BRI_DN}, {"BRI+", A_BRI_UP}, {"SPD-", A_SPD_DN}, {"SPD+", A_SPD_UP}, {"OFF", A_OFF}},
-    {{"BLINK", A_BLINK}, {"ROW", A_ROW}, {"RBFIX", A_RAINBOW_FIX}, {"", A_NONE}, {"", A_NONE}, {"", A_NONE}},
+    {{"BLINK", A_BLINK}, {"ROW", A_ROW}, {"RBFIX", A_RAINBOW_FIX}, {"", A_NONE}, {"CLR", A_CLR}, {"CPU", A_CPU}},
 };
 static const uint8_t NPAGES = sizeof PAGES / sizeof PAGES[0];
 
 static bool active = false;
 static uint8_t page = 0;
+static bool clrArmed = false; // CLR pressed once: the next CLR erases the memory
 static Mode mode = M_SOLID;
 static uint8_t colorIdx = 0, levelIdx = 1, speedIdx = 1, rowIdx = 0;
 static uint8_t px[LED_COUNT][3];
@@ -189,7 +190,7 @@ static void drawOled()
     d.drawStr(0, 21, buf);
 
     int vb = (int)(vbat() * 100 + 0.5f), vu = (int)(vbus() * 100 + 0.5f);
-    snprintf(buf, sizeof buf, "BAT %d.%02dV  USB %d.%02dV", vb / 100, vb % 100, vu / 100, vu % 100);
+    snprintf(buf, sizeof buf, "BAT %d.%02dV  USB %d.%02dV  CPU %uMHz", vb / 100, vb % 100, vu / 100, vu % 100, cpuMhz());
     d.drawStr(0, 33, buf);
 
     snprintf(buf, sizeof buf, "KEY %s", lastKey);
@@ -202,8 +203,9 @@ static void drawOled()
         d.setDrawColor(1);
         d.drawBox(x0, 52, x1 - x0, 12);
         d.setDrawColor(0);
-        int w = d.getStrWidth(it.label);
-        d.drawStr(x0 + (x1 - x0 - w) / 2, 62, it.label);
+        const char *label = it.act == A_CLR && clrArmed ? "SURE?" : it.label;
+        int w = d.getStrWidth(label);
+        d.drawStr(x0 + (x1 - x0 - w) / 2, 62, label);
         bool on = (it.act == A_SOLID && mode == M_SOLID) || (it.act == A_RAINBOW && mode == M_RAINBOW) ||
                   (it.act == A_BREATHE && mode == M_BREATHE) || (it.act == A_SCANNER && mode == M_SCANNER) ||
                   (it.act == A_TWINKLE && mode == M_TWINKLE) || (it.act == A_WALK && mode == M_WALK) ||
@@ -245,7 +247,21 @@ static void doAct(Act a)
     case A_BRI_UP: if (levelIdx < NLEVELS - 1) levelIdx++; printf("service: level %u\r\n", LEVELS[levelIdx]); break;
     case A_SPD_DN: if (speedIdx > 0) speedIdx--; printf("service: speed x%u\r\n", SPEEDS[speedIdx]); break;
     case A_SPD_UP: if (speedIdx < NSPEEDS - 1) speedIdx++; printf("service: speed x%u\r\n", SPEEDS[speedIdx]); break;
+    case A_CPU: { // 168 -> 84 -> 42 -> 21 -> 168 MHz
+        uint16_t c = cpuChosenMhz(), next = c == 168 ? 84 : c == 84 ? 42 : c == 42 ? 21 : 168;
+        bool ok = cpuSetMhz(next, true);
+        printf("service: CPU %u MHz%s (SYSCLK %lu Hz)\r\n", cpuMhz(), ok ? "" : " - change failed", SystemCoreClock);
+        break;
     }
+    case A_CLR: // Memory Clear: press twice
+        if (clrArmed)
+            stateClear(); // does not return (reset)
+        clrArmed = true;
+        printf("service: CLR again = Memory Clear (erase programs, variables, stack; restart)\r\n");
+        ledDirty = oledDirty = true;
+        return;
+    }
+    clrArmed = false;
     ledDirty = oledDirty = true;
 }
 
@@ -255,6 +271,7 @@ bool menuActive() { return active; }
 void menuEnter()
 {
     active = true;
+    clrArmed = false;
     heldRow = 0xFF;
     strcpy(lastKey, "-");
     if (mode == M_TWINKLE)
@@ -287,6 +304,8 @@ bool menuKey(const KeyEvent &ev)
     snprintf(lastKey, sizeof lastKey, "R%u C%u %s (%u)", ev.row + 1, ev.col, keyName(ev.row, ev.col), code);
     ledDirty = oledDirty = true;
 
+    if (code < 1 || code > 6)
+        clrArmed = false; // any other key cancels CLR
     if (code >= 1 && code <= 6)
         doAct(PAGES[page][code - 1].act);
     else if (code == 18) // UP
