@@ -13,11 +13,9 @@
 #include "rpn42.h"
 
 #include <Arduino.h>
-#include <U8g2lib.h>
+#include "rpn42_gfx.h"
 
 namespace rpn42 {
-
-static U8G2 &oled() { return *static_cast<U8G2 *>(oledHandle()); }
 
 enum Screen : uint8_t { S_CLOCK, S_TIMER, S_ALARM, S_SET };
 static const char *const LABELS[6] = {"CLOCK", "TIMER", "ALARM", "SET", "", ""};
@@ -133,7 +131,7 @@ static void tmrStartPause()
     if (tmrRun) {
         tmrLeftMs = tmrRemainingMs();
         tmrRun = false;
-        printf("timer paused, %ld s left\r\n", (long)(tmrLeftMs / 1000));
+        consoleLog("timer paused, %ld s left", (long)(tmrLeftMs / 1000));
         return;
     }
     clampAll(edTimer);
@@ -142,7 +140,7 @@ static void tmrStartPause()
         return;
     tmrEnd = millis() + ms;
     tmrRun = true;
-    printf("timer started, %ld s\r\n", (long)(ms / 1000));
+    consoleLog("timer started, %ld s", (long)(ms / 1000));
 }
 
 static void tmrReset()
@@ -171,7 +169,7 @@ static void almSave()
 {
     clampAll(edAlarm);
     bkpWrite(2, ALARM_MAGIC << 24 | (uint32_t)almOn << 16 | (uint32_t)edAlarm.v[0] << 8 | (uint32_t)edAlarm.v[1]);
-    printf("alarm %02d:%02d %s\r\n", edAlarm.v[0], edAlarm.v[1], almOn ? "on" : "off");
+    consoleLog("alarm %02d:%02d %s", edAlarm.v[0], edAlarm.v[1], almOn ? "on" : "off");
 }
 
 // ---------------------------------------------------------------- ringing
@@ -187,7 +185,7 @@ static void startRing(Ring r)
     tRing = millis();
     ringPhase = 0xFF;
     dirty = true;
-    printf("%s ringing\r\n", r == R_TIMER ? "timer" : "alarm");
+    consoleLog("%s ringing", r == R_TIMER ? "timer" : "alarm");
 }
 
 static void stopRing()
@@ -198,14 +196,14 @@ static void stopRing()
     ledFill(5, 3, 1); // calculator backlight again (the calculator refreshes its LEDs on return)
     ledShow();
     dirty = true;
-    printf("ringing stopped\r\n");
+    consoleLog("ringing stopped");
 }
 
 // ---------------------------------------------------------------- drawing
 // Monospace string, centred; the editor's current field inverted.
 static void drawFields(const char *s, const Editor *e, int y)
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     const int cw = d.getMaxCharWidth(), n = strlen(s), x0 = (256 - n * cw) / 2;
     const int asc = d.getAscent(), desc = d.getDescent();
     for (int i = 0; i < n; i++) {
@@ -222,12 +220,12 @@ static void drawFields(const char *s, const Editor *e, int y)
 
 static int bigBaseline() // centre the current font in the area between the top line and the menu bar
 {
-    return 12 + (38 + oled().getAscent()) / 2;
+    return 12 + (38 + gfx().getAscent()) / 2;
 }
 
 static void drawCentred(const char *s, int y)
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     d.drawStr((256 - d.getStrWidth(s)) / 2, y, s);
 }
 
@@ -239,8 +237,8 @@ static void fmtHms(char *buf, size_t n, int32_t ms)
 
 static void drawTop(const char *left, const char *right)
 {
-    U8G2 &d = oled();
-    d.setFont(u8g2_font_6x10_tf);
+    Gfx &d = gfx();
+    d.setFont(Font::Small);
     d.drawStr(0, 9, left);
     if (note && millis() - tNote < 1500)
         right = note;
@@ -250,11 +248,11 @@ static void drawTop(const char *left, const char *right)
 
 static void drawMenuBar()
 {
-    U8G2 &d = oled();
-    d.setFont(u8g2_font_6x10_tf);
+    Gfx &d = gfx();
+    d.setFont(Font::Small);
     for (uint8_t k = 0; k < 6; k++) {
         int x0 = k * 256 / 6 + 1, x1 = (k + 1) * 256 / 6 - 1;
-        d.setDrawColor(1);
+        d.setGrey(Gfx::MENU_GREY);
         d.drawBox(x0, 52, x1 - x0, 12);
         d.setDrawColor(0);
         d.drawStr(x0 + (x1 - x0 - d.getStrWidth(LABELS[k])) / 2, 62, LABELS[k]);
@@ -266,21 +264,21 @@ static void drawMenuBar()
 
 static void drawRing()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     const bool on = ((millis() - tRing) / 250) % 2 == 0;
     if (on) {
         d.drawBox(0, 0, 256, 64);
         d.setDrawColor(0);
     }
     char buf[24];
-    d.setFont(u8g2_font_logisoso32_tf);
+    d.setFont(Font::Big);
     if (ring == R_TIMER)
         drawCentred("TIMER", 40);
     else {
         snprintf(buf, sizeof buf, "%02d:%02d", edAlarm.v[0], edAlarm.v[1]);
         drawCentred(buf, 40);
     }
-    d.setFont(u8g2_font_6x10_tf);
+    d.setFont(Font::Small);
     snprintf(buf, sizeof buf, "%s - any key", ring == R_TIMER ? "time is up" : "alarm");
     drawCentred(buf, 58);
     d.setDrawColor(1);
@@ -288,7 +286,7 @@ static void drawRing()
 
 static void draw()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     char buf[40], right[40];
     DateTime t;
     rtcGet(t);
@@ -314,7 +312,7 @@ static void draw()
             snprintf(right + n, sizeof right - n, "ALM %02d:%02d", edAlarm.v[0], edAlarm.v[1]);
         }
         drawTop(buf, right);
-        d.setFont(u8g2_font_logisoso32_tn);
+        d.setFont(Font::BigDigits);
         snprintf(buf, sizeof buf, "%02u:%02u:%02u", t.hour, t.min, t.sec);
         drawCentred(buf, bigBaseline());
         break;
@@ -323,7 +321,7 @@ static void draw()
         const bool fresh = !tmrRun && tmrLeftMs < 0;
         drawTop(tmrRun ? "TIMER running" : fresh ? "TIMER set" : "TIMER paused",
                 tmrRun ? "R/S pause" : "R/S start  ENTER reset");
-        d.setFont(u8g2_font_inr30_mn);
+        d.setFont(Font::BigMono);
         if (fresh)
             edFormat(edTimer, buf);
         else
@@ -333,14 +331,14 @@ static void draw()
     }
     case S_ALARM:
         drawTop(almOn ? "ALARM on" : "ALARM off", "R/S on/off  ENTER on");
-        d.setFont(u8g2_font_inr30_mn);
+        d.setFont(Font::BigMono);
         edFormat(edAlarm, buf);
         drawFields(buf, &edAlarm, bigBaseline());
         break;
     case S_SET:
         snprintf(right, sizeof right, "%s  ENTER save", WD[t.wday]);
         drawTop("SET date + time", right);
-        d.setFont(u8g2_font_10x20_mf);
+        d.setFont(Font::Mono);
         edFormat(edSet, buf);
         drawFields(buf, &edSet, bigBaseline());
         break;
@@ -383,7 +381,7 @@ void clockEnter()
     active = true;
     setScreen(ring == R_TIMER ? S_TIMER : ring == R_ALARM ? S_ALARM : S_CLOCK);
     dirty = true;
-    printf("clock menu: CLOCK TIMER ALARM SET on the top row, EXIT back\r\n");
+    consoleLog("clock menu: CLOCK TIMER ALARM SET on the top row, EXIT back");
 }
 
 static int digitOf(uint8_t code)
@@ -419,7 +417,7 @@ bool clockKey(const KeyEvent &ev)
     }
     if (code == 33) { // EXIT
         active = false;
-        printf("clock menu closed\r\n");
+        consoleLog("clock menu closed");
         return false;
     }
 
@@ -466,7 +464,7 @@ bool clockKey(const KeyEvent &ev)
             bool ok = rtcSet(t);
             almLast = -1;
             showNote(ok ? "saved" : "RTC error");
-            printf("clock set %04d-%02d-%02d %02d:%02d:%02d %s\r\n", edSet.v[0], edSet.v[1], edSet.v[2],
+            consoleLog("clock set %04d-%02d-%02d %02d:%02d:%02d %s", edSet.v[0], edSet.v[1], edSet.v[2],
                    edSet.v[3], edSet.v[4], edSet.v[5], ok ? "ok" : "FAILED");
         }
         break;

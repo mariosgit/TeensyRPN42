@@ -334,9 +334,9 @@ bool progImport()
     int hi = -1;
     bool done = false, bad = false;
     while (!done && millis() - t0 < 2000) {
-        if (!Serial.available())
+        int c = serialRead(); // USB or J4
+        if (c < 0)
             continue;
-        int c = Serial.read();
         t0 = millis();
         int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
         if (c == '.')

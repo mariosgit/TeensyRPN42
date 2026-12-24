@@ -4,17 +4,17 @@
 #include "rpn42.h"
 
 #include <Arduino.h>
-#include <U8g2lib.h>
+#include "rpn42_gfx.h"
 
 #include <Free42lib.h>
+#include <common/core_display.h>
+#include <common/core_globals.h>
 #include <common/core_main.h>
 #include <common/shell.h>
 
 int curses_map_key(int key); // main.cpp: terminal key -> HP-42S key code (for remote control)
 
 namespace rpn42 {
-
-static U8G2 &oled() { return *static_cast<U8G2 *>(oledHandle()); }
 
 // ---------------------------------------------------------------- LCD
 // Free42 LCD: 131 x 16 px, 1 bpp, LSB = left. OLED: 256 x 64.
@@ -57,11 +57,11 @@ static uint8_t shownMinute = 0xFF;
 
 static void render()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     d.clearBuffer();
 
     // annunciators
-    d.setFont(u8g2_font_6x10_tf);
+    d.setFont(Font::Small);
     if (ann.updn) {
         d.drawTriangle(2, 5, 8, 5, 5, 1);   // up
         d.drawTriangle(11, 1, 17, 1, 14, 5); // down
@@ -91,13 +91,18 @@ static void render()
         shownMinute = t.min;
     }
 
-    // LCD pixels
-    for (int v = 0; v < LCD_H; v++)
+    // LCD pixels; with a menu shown, its row (LCD rows 8..15) in the menu bar grey
+    const bool menuRow = get_front_menu() != MENU_NONE;
+    for (int v = 0; v < LCD_H; v++) {
+        if (v == 8 && menuRow)
+            d.setGrey(Gfx::MENU_GREY);
         for (int u = 0; u < LCD_W; u++)
             if (lcd[v][u >> 3] & (1u << (u & 7))) {
                 int x0 = u * 256 / LCD_W, x1 = (u + 1) * 256 / LCD_W;
                 d.drawBox(x0, LCD_Y0 + v * LCD_YS, x1 - x0, LCD_YS);
             }
+    }
+    d.setDrawColor(1);
     d.sendBuffer();
 }
 
@@ -133,7 +138,7 @@ static void batUpdate()
     }
     if (lvl != batLevel) {
         if (batLevel != 0xFF)
-            printf("battery %d mV -> level %u\n", (int)(batAvg * 1000), lvl);
+            consoleLog("battery %d mV -> level %u", (int)(batAvg * 1000), lvl);
         batLevel = lvl;
         ledDirty = true;
     }
@@ -157,7 +162,7 @@ static void updateLeds()
 // LED identify: light index 0..37 one at a time, index + D number on the OLED and in the log
 static void ledIdentify()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     char buf[32];
     for (uint16_t i = 0; i < LED_COUNT; i++) {
         ledFill(0, 0, 0);
@@ -166,7 +171,7 @@ static void ledIdentify()
         snprintf(buf, sizeof buf, "LED %u = D%u", i, i + 1);
         printf("%s\r\n", buf);
         d.clearBuffer();
-        d.setFont(u8g2_font_logisoso32_tf);
+        d.setFont(Font::Big);
         d.drawStr(0, 48, buf);
         d.sendBuffer();
         delay(700);
@@ -258,18 +263,67 @@ static void keyTimers()
     }
 }
 
+// ---------------------------------------------------------------- clock while "off"
+// The OLED stays on with a dim, dithered clock that drifts a few pixels every minute and flips
+// the dither phase, so no pixel is lit all the time (burn-in).
+static const uint8_t IDLE_GREY = 6, IDLE_CONTRAST = 50;
+static bool idleDirty = false;
+static int idleX = 40, idleY = 8, idleDx = 3, idleDy = 2; // top-left of the clock block
+static uint8_t idleMinute = 0xFF;
+
+static void drawIdleClock()
+{
+    static const char *const WD[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    Gfx &d = gfx();
+    DateTime t;
+    rtcGet(t);
+    idleMinute = t.min;
+    char hm[8], sub[32];
+    snprintf(hm, sizeof hm, rtcIsSet() ? "%02u:%02u" : "--:--", t.hour, t.min);
+    snprintf(sub, sizeof sub, "%s %02u.%02u.%s", WD[t.wday], t.day, t.month, clockAlarmOn() ? "  ALM" : "");
+
+    d.setFont(Font::BigDigits);
+    const int hw = d.getStrWidth(hm), asc = d.getAscent();
+    d.setFont(Font::Small);
+    const int sw = d.getStrWidth(sub);
+    const int bw = hw > sw ? hw : sw, bh = asc + 12;
+
+    // drift, bouncing at the edges
+    idleX += idleDx;
+    idleY += idleDy;
+    if (idleX < 0 || idleX > Gfx::W - bw) {
+        idleDx = -idleDx;
+        idleX = idleX < 0 ? 0 : Gfx::W - bw;
+    }
+    if (idleY < 0 || idleY > Gfx::H - bh) {
+        idleDy = -idleDy;
+        idleY = idleY < 0 ? 0 : Gfx::H - bh;
+    }
+
+    d.clearBuffer();
+    d.setGrey(IDLE_GREY);
+    d.setFont(Font::BigDigits);
+    d.drawStr(idleX + (bw - hw) / 2, idleY + asc, hm);
+    d.setFont(Font::Small);
+    d.drawStr(idleX + (bw - sw) / 2, idleY + bh, sub);
+    d.dither(t.min & 1);
+    d.setDrawColor(1);
+    d.sendBuffer();
+}
+
 static bool savePending = false; // save the state in calcLoop (powerOff can run inside the core)
 
 static void powerOff()
 {
     poweredOff = true;
     savePending = true;
-    oledPower(false);
+    gfx().setContrast(IDLE_CONTRAST); // the OLED stays on: dim clock (drawIdleClock)
+    idleDirty = true;
     ledFill(0, 0, 0);
     ledShow();
     boost(false);
     cpuSetMhz(21, false); // slowest clock while off (keys, timer, alarm still served)
-    printf("power off (any key wakes up)\r\n");
+    consoleLog("power off (any key wakes up)");
 }
 
 static void powerOn()
@@ -279,9 +333,10 @@ static void powerOn()
     cpuSetMhz(cpuChosenMhz(), false);
     boost(true);
     oledPower(true);
+    gfx().setContrast(Gfx::CONTRAST);
     keepRunning = core_powercycle();
     lcdDirty = ledDirty = true;
-    printf("power on\r\n");
+    consoleLog("power on");
 }
 
 // ---------------------------------------------------------------- service / clock menu hooks
@@ -306,24 +361,14 @@ static void printTime(const char *what)
            t.hour, t.min, t.sec, rtcSource(), rtcIsSet() ? "" : ", not set");
 }
 
-// Terminal: "T" alone prints the time, "TYYYYMMDDHHMMSS" (separators allowed) sets it.
-// tools/settime.py sends the computer's local time.
-static void setTimeFromSerial()
+// "YYYYMMDDHHMMSS" (separators allowed: "2026-12-24 14:30:00"); empty: print the time.
+static void setTimeDigits(const char *in)
 {
     char dig[15];
     uint8_t n = 0;
-    uint32_t t0 = millis();
-    while (n < 14 && millis() - t0 < 300) {
-        if (!Serial.available())
-            continue;
-        int c = Serial.read();
-        if (c == '\r' || c == '\n')
-            break;
-        if (c >= '0' && c <= '9') {
-            dig[n++] = c;
-            t0 = millis();
-        }
-    }
+    for (; *in && n < 14; in++)
+        if (*in >= '0' && *in <= '9')
+            dig[n++] = *in;
     dig[n] = 0;
     if (n == 0) {
         printTime("time");
@@ -340,11 +385,222 @@ static void setTimeFromSerial()
         t.sec = num(12, 2);
     }
     if (n != 14 || !rtcSet(t)) {
-        printf("time: use TYYYYMMDDHHMMSS, e.g. T20261223143000\r\n");
+        printf("time: use time YYYY-MM-DD HH:MM:SS (or YYYYMMDDHHMMSS)\r\n");
         return;
     }
     printTime("time set:");
     lcdDirty = true;
+}
+
+// Tool command "TYYYYMMDDHHMMSS" (tools/settime.py): digits follow right after the T.
+static void setTimeFromSerial()
+{
+    char dig[15];
+    uint8_t n = 0;
+    uint32_t t0 = millis();
+    while (n < 14 && millis() - t0 < 300) {
+        int c = serialRead();
+        if (c < 0)
+            continue;
+        if (c == '\r' || c == '\n')
+            break;
+        if (c >= '0' && c <= '9') {
+            dig[n++] = c;
+            t0 = millis();
+        }
+    }
+    dig[n] = 0;
+    setTimeDigits(dig);
+}
+
+// ---------------------------------------------------------------- console commands
+static bool calcBusy(const char *what)
+{
+    if (poweredOff || menuActive() || clockActive() || gameActive()) {
+        printf("%s: calculator off or in a menu (EXIT first)\r\n", what);
+        return true;
+    }
+    return false;
+}
+
+// Program listing pasted into the terminal -> Free42 (core_paste in PRGM mode: a new program
+// after the existing ones, as Free42's Paste does). Then the state is saved to flash.
+static void importText(const char *text)
+{
+    if (calcBusy("import"))
+        return;
+    keyUp();
+    const int before = prgms_count;
+    const char was = flags.f.prgm_mode;
+    flags.f.prgm_mode = 1;
+    core_paste(text);
+    flags.f.prgm_mode = was;
+    redisplay();
+    printf("import: %d program(s) added, %d in memory\r\n", prgms_count - before, prgms_count);
+    stateSave("import");
+    lcdDirty = true;
+}
+
+// Program listing(s) as text (like Free42's Copy in PRGM mode).
+static void listPrograms(const char *args)
+{
+    if (calcBusy("list"))
+        return;
+    keyUp();
+    int only = atoi(args); // 1-based, 0 = all
+    const int savePrgm = current_prgm;
+    const int4 savePc = pc;
+    const char was = flags.f.prgm_mode;
+    flags.f.prgm_mode = 1;
+    for (int i = 0; i < prgms_count; i++) {
+        if (only && i != only - 1)
+            continue;
+        current_prgm = i;
+        pc = -1;
+        char *txt = core_copy();
+        if (!txt)
+            break;
+        for (char *p = txt; *p; p++) {
+            if (*p == '\n')
+                putchar('\r');
+            putchar(*p);
+        }
+        printf("\r\n");
+        free(txt);
+    }
+    current_prgm = savePrgm;
+    pc = savePc;
+    flags.f.prgm_mode = was;
+    redisplay();
+    lcdDirty = true;
+}
+
+static void keypadKey(int c)
+{
+    if (calcBusy("keys"))
+        return;
+    int code;
+    switch (c) {
+    case '\r': case '\n': code = 13; break;      // ENTER
+    case 0x7F: case '\b': code = 17; break;       // <-
+    case '\t': code = 28; break;                  // SHIFT
+    case 0x141: code = 18; break;                 // arrow up
+    case 0x142: code = 23; break;                 // arrow down
+    default: code = c < 0x100 ? curses_map_key(c) : -1;
+    }
+    if (code > 0) {
+        keyUp();
+        keyDown(code);
+        keyUp();
+        ledDirty = true;
+    }
+}
+
+static void cmdStatus(const char *)
+{
+    printTime("clock");
+    int vb = (int)(vbat() * 100 + 0.5f), vu = (int)(vbus() * 100 + 0.5f);
+    printf("battery %d.%02d V, USB %d.%02d V, CPU %u MHz (chosen %u)\r\n", vb / 100, vb % 100, vu / 100, vu % 100,
+           cpuMhz(), cpuChosenMhz());
+    int32_t ver;
+    uint32_t len;
+    if (stateHeader(ver, len))
+        printf("saved state: %lu bytes (v%ld)\r\n", (unsigned long)len, (long)ver);
+    else
+        printf("saved state: none\r\n");
+    printf("programs: %d, calculator %s%s%s%s\r\n", prgms_count, poweredOff ? "off" : "on",
+           menuActive() ? ", service menu" : "", clockActive() ? ", clock menu" : "", gameActive() ? ", game" : "");
+}
+
+static void cmdDfu(const char *)
+{
+    stateSave("before DFU");
+    printf("rebooting into DFU (0483:df11)\r\n");
+    Serial.flush();
+    delay(100);
+    rebootToBootloader();
+}
+
+static void cmdMenu(const char *)
+{
+    if (poweredOff || clockActive() || gameActive()) {
+        printf("menu: calculator off or in another menu\r\n");
+        return;
+    }
+    if (menuActive()) {
+        KeyEvent ex{6, 0, true}; // EXIT
+        menuKey(ex);
+        leaveMenu();
+    } else
+        menuEnter();
+}
+
+static void cmdClock(const char *)
+{
+    if (poweredOff || menuActive() || gameActive()) {
+        printf("clock: calculator off or in another menu\r\n");
+        return;
+    }
+    if (clockActive()) {
+        KeyEvent ex{6, 0, true};
+        clockKey(ex);
+        leaveMenu();
+    } else
+        clockEnter();
+}
+
+static void cmdCpu(const char *args)
+{
+    if (*args) {
+        int mhz = atoi(args);
+        if (!cpuSetMhz(mhz, true)) {
+            printf("cpu: 168, 84, 42 or 21\r\n");
+            return;
+        }
+    }
+    printf("CPU %u MHz (SYSCLK %lu Hz)\r\n", cpuMhz(), SystemCoreClock);
+}
+
+static void cmdPower(const char *args)
+{
+    if (!strcmp(args, "off")) {
+        if (!poweredOff)
+            powerOff();
+    } else if (!strcmp(args, "on")) {
+        if (poweredOff)
+            powerOn();
+    }
+    printf("calculator %s\r\n", poweredOff ? "off" : "on");
+}
+
+static void consoleSetup()
+{
+    consoleAdd("status", "s", "status | s", "clock, battery, CPU, saved state, programs", cmdStatus);
+    consoleAdd("keys", "k", "keys | k", "keypad mode: terminal keys = calculator keys (ESC / Ctrl-C back)", [](const char *) { consoleKeypad(keypadKey); });
+    consoleAdd("import", "i", "import | i", "paste a program listing, ends at END (Ctrl-D import, Ctrl-C cancel)",
+               [](const char *) { if (!calcBusy("import")) consoleImport(importText); });
+    consoleAdd("list", "l", "list | l [n]", "program listing(s) as text, all or number n", listPrograms);
+    consoleAdd("time", "t", "time | t [date time]", "show / set the clock: time 2026-12-24 14:30:00", setTimeDigits);
+    consoleAdd("save", nullptr, "save", "save the Free42 state to flash now", [](const char *) { stateSave("console"); lcdDirty = true; });
+    consoleAdd("menu", "m", "menu | m", "service menu on / off (LED tests)", cmdMenu);
+    consoleAdd("clock", nullptr, "clock", "clock menu on / off (timer, alarm)", cmdClock);
+    consoleAdd("leds", nullptr, "leds", "LED identify: D1..D38 one by one", [](const char *) { if (!calcBusy("leds")) ledIdentify(); });
+    consoleAdd("cpu", nullptr, "cpu [168|84|42|21]", "show / set the CPU clock (kept)", cmdCpu);
+    consoleAdd("power", "p", "power | p [on|off]", "calculator on / off", cmdPower);
+    consoleAdd("dfu", nullptr, "dfu", "save the state, reboot into the DFU bootloader", cmdDfu);
+
+    consoleAddKey('B', "reboot into DFU (tools/dfu_upload.py)", cmdDfu);
+    consoleAddKey('T', "TYYYYMMDDHHMMSS: set the clock (tools/settime.py)", [](const char *) { setTimeFromSerial(); });
+    consoleAddKey('P', "all programs as raw hex (tools/rpn42_prog.py get)", [](const char *) { progExport(); });
+    consoleAddKey('I', "I<hex>. raw programs in (tools/rpn42_prog.py put)", [](const char *) {
+        if (poweredOff || menuActive() || clockActive() || gameActive()) {
+            printf("RAW ERROR import: calculator off or in a menu\r\n");
+            return;
+        }
+        keyUp();
+        progImport();
+        lcdDirty = true;
+    });
 }
 
 // ---------------------------------------------------------------- setup / loop
@@ -364,6 +620,8 @@ void calcSetup()
     stateLoad(clear);
     keepRunning = core_powercycle();
     ledDirty = true;
+    consoleSetup();
+    consoleBegin();
 }
 
 void calcLoop()
@@ -401,7 +659,7 @@ void calcLoop()
     KeyEvent ev;
     while (pollKey(ev)) {
         int code = keyCode(ev.row, ev.col);
-        printf("%s R%u C%u %s (%d)\r\n", ev.down ? "DOWN" : "up  ", ev.row + 1, ev.col, keyName(ev.row, ev.col), code);
+        consoleLog("%s R%u C%u %s (%d)", ev.down ? "DOWN" : "up  ", ev.row + 1, ev.col, keyName(ev.row, ev.col), code);
         if (!code)
             continue;
         tActivity = millis();
@@ -460,62 +718,11 @@ void calcLoop()
             gameEnter();
     }
 
-    // keys from the terminal (USB / J4): press + release; 'B' = reboot into DFU, 'L' = LED identify
-    while (Serial.available()) {
-        int ch = Serial.read();
+    // console (USB / J4): commands, keypad mode, program import; see rpn42_console.cpp
+    if (serialAvailable())
         tActivity = millis();
-        if (ch == 'B') { // works everywhere (also in the service menu): tools/dfu_upload.py
-            stateSave("before DFU");
-            printf("rebooting into DFU (0483:df11)\r\n");
-            Serial.flush();
-            delay(100);
-            rebootToBootloader();
-        }
-        if (ch == 'M' && !poweredOff && !clockActive() && !gameActive()) {
-            if (menuActive()) {
-                KeyEvent ex{6, 0, true}; // EXIT
-                menuKey(ex);
-                leaveMenu();
-            } else
-                menuEnter();
-            continue;
-        }
-        if (ch == 'T') {
-            setTimeFromSerial();
-            continue;
-        }
-        if (ch == 'S') { // save the Free42 state to flash now
-            stateSave("terminal");
-            lcdDirty = true;
-            continue;
-        }
-        if (ch == 'P') { // export all programs (tools/rpn42_prog.py get)
-            progExport();
-            continue;
-        }
-        if (ch == 'I') { // import programs: I<hex>. (tools/rpn42_prog.py put)
-            if (poweredOff || menuActive() || clockActive() || gameActive()) {
-                printf("RAW ERROR import: calculator off or in a menu\r\n");
-                continue;
-            }
-            keyUp();
-            progImport();
-            lcdDirty = true;
-            continue;
-        }
-        if (menuActive() || clockActive() || gameActive())
-            continue;
-        if (ch == 'L') {
-            ledIdentify();
-            continue;
-        }
-        int code = curses_map_key(ch);
-        if (code > 0 && !poweredOff) {
-            keyUp();
-            keyDown(code);
-            keyUp();
-        }
-    }
+    consolePoll();
+    gfx().poll(); // OLED DMA: release the bus once the frame is out
 
     // auto off
     if (!poweredOff) {
@@ -523,7 +730,7 @@ void calcLoop()
         if (keepRunning || curKey || t3Armed || holdCode || menuActive() || clockRinging() || shell_always_on(-1))
             tActivity = now;
         else if (now - tActivity >= AUTO_OFF_MS) {
-            printf("auto off after %lu min without a key\r\n", AUTO_OFF_MS / 60000);
+            consoleLog("auto off after %lu min without a key", AUTO_OFF_MS / 60000);
             KeyEvent ex{6, 0, true}; // EXIT closes the clock menu / the game
             if (clockActive()) {
                 clockKey(ex);
@@ -578,6 +785,17 @@ void calcLoop()
         lastAlm = clockAlarmOn();
         lastTmr = clockTimerRunning();
     }
+    if (poweredOff && !savePending) { // after the state save (that takes the CPU a while)
+        DateTime t;
+        if (!idleDirty) {
+            rtcGet(t);
+            idleDirty = t.min != idleMinute;
+        }
+        if (idleDirty) {
+            idleDirty = false;
+            drawIdleClock();
+        }
+    }
     if (lcdDirty && !poweredOff && now - tRender >= 20) {
         tRender = now;
         lcdDirty = false;
@@ -606,7 +824,7 @@ void shell_request_timeout3(int delay)
 
 bool shell_wants_cpu()
 {
-    return rpn42::anyKeyActivity() || Serial.available() || millis() - rpn42::tSlice >= rpn42::CORE_SLICE_MS;
+    return rpn42::anyKeyActivity() || rpn42::serialAvailable() || millis() - rpn42::tSlice >= rpn42::CORE_SLICE_MS;
 }
 
 void shell_delay(int duration)

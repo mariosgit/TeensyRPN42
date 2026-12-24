@@ -40,8 +40,7 @@ float vbat(); // V, from BAT_SENSE
 float vbus(); // V, from VBUS_DET
 
 void oledPower(bool on);
-void oledBegin();
-void *oledHandle(); // U8G2* (kept opaque here so the header needs no U8g2 include)
+void oledBegin(); // drawing: rpn42_gfx.h
 
 [[noreturn]] void rebootToBootloader();
 
@@ -69,6 +68,22 @@ bool stateHeader(int32_t &version, uint32_t &len);
 void stateClear();  // erase the saved state + reset (service menu CLR)
 void progExport();  // terminal 'P': all programs as hex (tools/rpn42_prog.py)
 bool progImport();  // terminal 'I<hex>.': add programs, then save the state
+
+int serialRead();      // next byte from USB CDC or J4, -1 = none
+bool serialAvailable();
+
+// ---- console (rpn42_console.cpp): command line on USB + J4
+typedef void (*ConsoleFn)(const char *args);
+typedef void (*KeypadFn)(int c); // byte, or 0x100 + final byte of an escape sequence ('A' up, 'B' down)
+typedef void (*ImportFn)(const char *text);
+void consoleBegin();
+void consolePoll();
+void consoleAdd(const char *name, const char *alias, const char *usage, const char *help, ConsoleFn fn);
+void consoleAddKey(char key, const char *help, ConsoleFn fn); // uppercase immediate key (tools)
+void consoleHelp();
+void consoleLog(const char *fmt, ...) __attribute__((format(printf, 1, 2))); // event log (ESC toggles)
+void consoleKeypad(KeypadFn fn); // terminal keys -> fn until ESC / Ctrl-C
+void consoleImport(ImportFn fn); // collect pasted text until END / Ctrl-D, then fn(text)
 
 // ---- calculator glue (rpn42_calc.cpp)
 void calcSetup();

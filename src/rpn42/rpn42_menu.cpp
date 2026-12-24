@@ -6,12 +6,10 @@
 #include "rpn42.h"
 
 #include <Arduino.h>
-#include <U8g2lib.h>
+#include "rpn42_gfx.h"
 #include <math.h>
 
 namespace rpn42 {
-
-static U8G2 &oled() { return *static_cast<U8G2 *>(oledHandle()); }
 
 enum Mode : uint8_t { M_OFF, M_SOLID, M_RAINBOW, M_RAINBOW_FIX, M_BREATHE, M_SCANNER, M_TWINKLE, M_WALK, M_BLINK, M_ROW };
 static const char *const MODE_NAMES[] = {"off", "solid", "rainbow", "rainbow fix", "breathe",
@@ -169,10 +167,10 @@ static void showLeds()
 
 static void drawOled()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     char buf[64];
     d.clearBuffer();
-    d.setFont(u8g2_font_6x10_tf);
+    d.setFont(Font::Small);
 
     DateTime t;
     rtcGet(t);
@@ -200,7 +198,7 @@ static void drawOled()
     for (uint8_t k = 0; k < 6; k++) {
         const Item &it = PAGES[page][k];
         int x0 = k * 256 / 6 + 1, x1 = (k + 1) * 256 / 6 - 1;
-        d.setDrawColor(1);
+        d.setGrey(Gfx::MENU_GREY);
         d.drawBox(x0, 52, x1 - x0, 12);
         d.setDrawColor(0);
         const char *label = it.act == A_CLR && clrArmed ? "SURE?" : it.label;
@@ -225,7 +223,7 @@ static void setMode(Mode m)
     mode = m;
     if (m == M_TWINKLE)
         fillPx(0, 0, 0);
-    printf("service: LED %s\r\n", MODE_NAMES[m]);
+    consoleLog("service: LED %s", MODE_NAMES[m]);
 }
 
 static void doAct(Act a)
@@ -242,22 +240,22 @@ static void doAct(Act a)
     case A_BLINK: setMode(M_BLINK); break;
     case A_ROW: setMode(M_ROW); break;
     case A_RAINBOW_FIX: setMode(M_RAINBOW_FIX); break;
-    case A_COLOR: colorIdx = (colorIdx + 1) % NCOLORS; printf("service: colour %s\r\n", COLORS[colorIdx].name); break;
-    case A_BRI_DN: if (levelIdx > 0) levelIdx--; printf("service: level %u\r\n", LEVELS[levelIdx]); break;
-    case A_BRI_UP: if (levelIdx < NLEVELS - 1) levelIdx++; printf("service: level %u\r\n", LEVELS[levelIdx]); break;
-    case A_SPD_DN: if (speedIdx > 0) speedIdx--; printf("service: speed x%u\r\n", SPEEDS[speedIdx]); break;
-    case A_SPD_UP: if (speedIdx < NSPEEDS - 1) speedIdx++; printf("service: speed x%u\r\n", SPEEDS[speedIdx]); break;
+    case A_COLOR: colorIdx = (colorIdx + 1) % NCOLORS; consoleLog("service: colour %s", COLORS[colorIdx].name); break;
+    case A_BRI_DN: if (levelIdx > 0) levelIdx--; consoleLog("service: level %u", LEVELS[levelIdx]); break;
+    case A_BRI_UP: if (levelIdx < NLEVELS - 1) levelIdx++; consoleLog("service: level %u", LEVELS[levelIdx]); break;
+    case A_SPD_DN: if (speedIdx > 0) speedIdx--; consoleLog("service: speed x%u", SPEEDS[speedIdx]); break;
+    case A_SPD_UP: if (speedIdx < NSPEEDS - 1) speedIdx++; consoleLog("service: speed x%u", SPEEDS[speedIdx]); break;
     case A_CPU: { // 168 -> 84 -> 42 -> 21 -> 168 MHz
         uint16_t c = cpuChosenMhz(), next = c == 168 ? 84 : c == 84 ? 42 : c == 42 ? 21 : 168;
         bool ok = cpuSetMhz(next, true);
-        printf("service: CPU %u MHz%s (SYSCLK %lu Hz)\r\n", cpuMhz(), ok ? "" : " - change failed", SystemCoreClock);
+        consoleLog("service: CPU %u MHz%s (SYSCLK %lu Hz)", cpuMhz(), ok ? "" : " - change failed", SystemCoreClock);
         break;
     }
     case A_CLR: // Memory Clear: press twice
         if (clrArmed)
             stateClear(); // does not return (reset)
         clrArmed = true;
-        printf("service: CLR again = Memory Clear (erase programs, variables, stack; restart)\r\n");
+        consoleLog("service: CLR again = Memory Clear (erase programs, variables, stack; restart)");
         ledDirty = oledDirty = true;
         return;
     }
@@ -277,13 +275,13 @@ void menuEnter()
     if (mode == M_TWINKLE)
         fillPx(0, 0, 0);
     ledDirty = oledDirty = true;
-    printf("service menu: top row = menu keys, UP/DOWN page, +/- brightness, EXIT back\r\n");
+    consoleLog("service menu: top row = menu keys, UP/DOWN page, +/- brightness, EXIT back");
 }
 
 static void menuLeave()
 {
     active = false;
-    printf("service menu closed\r\n");
+    consoleLog("service menu closed");
 }
 
 // Returns false when the menu was closed.

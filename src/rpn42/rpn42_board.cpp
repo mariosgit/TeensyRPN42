@@ -5,7 +5,7 @@
 
 #include <Arduino.h>
 #include <SPI.h>
-#include <U8g2lib.h>
+#include "rpn42_gfx.h"
 
 namespace rpn42 {
 
@@ -14,8 +14,7 @@ static const uint32_t PIN_BOOST_EN = PC3;  // high = 5 V boost on
 static const uint32_t PIN_LED_DATA = PB10; // TIM2_CH3 -> 74AHCT1G125 -> D1
 static const uint32_t PIN_BAT_SENSE = PA0; // Vbat / 2
 static const uint32_t PIN_VBUS_DET = PA1;  // Vbus * 150k / 250k
-static const uint32_t PIN_OLED_CS = PA4;
-static const uint32_t PIN_OLED_DC = PC4; // OLED reset is tied to NRST
+// OLED: SPI1 PA5 / PA7, CS PA4, DC PC4, reset tied to NRST -> rpn42_gfx.cpp
 
 static const uint8_t NROWS = 7, NCOLS = 6;
 static const uint32_t ROW_PINS[NROWS] = {PA9, PA10, PD2, PC12, PC11, PC10, PA15};
@@ -48,16 +47,13 @@ int8_t keyLed(uint8_t r, uint8_t c) { return (r < NROWS && c < NCOLS) ? KEY_LED[
 const char *keyName(uint8_t r, uint8_t c) { return KEYNAMES[keyCode(r, c)]; }
 
 // ---------------------------------------------------------------- objects
-static U8G2_SSD1322_NHD_256X64_F_4W_HW_SPI oled(U8G2_R2, // module mounted rotated 180 deg
-                                                PIN_OLED_CS, PIN_OLED_DC, U8X8_PIN_NONE);
 #if STM32_CORE_VERSION_MAJOR >= 3 // STM32duino 3.x (ArduinoCore-API): HardwareSerial is abstract, the UART class is Uart
 static Uart uart2(PA3, PA2); // J4
 #else
 static HardwareSerial uart2(PA3, PA2); // J4
 #endif
 
-void *oledHandle() { return &oled; }
-void oledPower(bool on) { oled.setPowerSave(on ? 0 : 1); }
+void oledPower(bool on) { gfx().setPowerSave(!on); }
 
 // ---------------------------------------------------------------- ROM bootloader (DFU) by command
 // rebootToBootloader() leaves a marker in an RTC backup register and resets. The next start
@@ -423,6 +419,7 @@ bool cpuSetMhz(uint16_t mhz, bool keep)
     if (mhz == cpuNow)
         return true;
     dmaWait(); // no LED frame on the wire while TIM2 changes
+    gfx().wait(); // no OLED frame on SPI1 either
     uart2.flush();
     if (HAL_RCC_ClockConfig(&clk, ws) != HAL_OK)
         return false;
@@ -431,7 +428,7 @@ bool cpuSetMhz(uint16_t mhz, bool keep)
     TIM2->ARR = timTicks(BIT_NS) - 1;
     TIM2->EGR = TIM_EGR_UG;
     // SPI1 sits on APB2: the library only re-inits on a settings change, so change them once;
-    // U8g2's next transfer then sets its own clock again from the new PCLK2.
+    // the OLED's next transfer (Adafruit_SPIDevice, 10 MHz) then sets its clock again from the new PCLK2.
     SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
     SPI.endTransaction();
     uart2.begin(115200); // baud divider from the new PCLK1
@@ -452,11 +449,7 @@ float vbus() { return analogRead(PIN_VBUS_DET) * (3.3f / 4095.0f) / 0.6f; }
 
 void oledBegin()
 {
-    SPI.setMOSI(PA7);
-    SPI.setMISO(PA6);
-    SPI.setSCLK(PA5);
-    oled.begin();
-    oled.setContrast(160);
+    gfxBegin(); // lib/PicoGFX_SSD1322 on SPI1, 16 grey levels
 }
 
 // ---------------------------------------------------------------- keys
@@ -519,6 +512,17 @@ bool anyKeyActivity()
 }
 
 // ---------------------------------------------------------------- init
+int serialRead()
+{
+    if (Serial.available())
+        return Serial.read();
+    if (uart2.available())
+        return uart2.read();
+    return -1;
+}
+
+bool serialAvailable() { return Serial.available() || uart2.available(); }
+
 void boardInit()
 {
     pinMode(PIN_BOOST_EN, OUTPUT);

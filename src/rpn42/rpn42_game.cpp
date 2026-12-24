@@ -14,11 +14,9 @@
 #include "rpn42.h"
 
 #include <Arduino.h>
-#include <U8g2lib.h>
+#include "rpn42_gfx.h"
 
 namespace rpn42 {
-
-static U8G2 &oled() { return *static_cast<U8G2 *>(oledHandle()); }
 
 // ---------------------------------------------------------------- field
 static const uint8_t LANES = 10, COLS = 34, CELL = 6;
@@ -26,7 +24,7 @@ static const int FX = 1, FY = 2;            // screen position of the field's le
 static const int PX = FX + COLS * CELL + 4; // side panel
 static const uint16_t FULL = (1 << LANES) - 1;
 static uint16_t field[COLS];                // bit l = lane l taken; column 0 = entry side (right)
-static bool turned = true;                  // display turned 180 deg (U8G2_R0 instead of the board's R2)
+static bool turned = true;                  // display turned 180 deg (rotation 0 instead of the board's 2)
 
 static int cellX(int col) { return FX + (COLS - 1 - col) * CELL; } // fall direction right -> left
 
@@ -189,7 +187,7 @@ static void gameOver()
         best = score;
         bkpWrite(5, BEST_MAGIC | (best & 0xFFFFFF));
     }
-    printf("bricks: game over, score %lu, columns %u, best %lu\r\n", (unsigned long)score, lines,
+    consoleLog("bricks: game over, score %lu, columns %u, best %lu", (unsigned long)score, lines,
            (unsigned long)best);
     ledsFill(25, 0, 0);
     dirty = true;
@@ -273,7 +271,7 @@ static int ghostX()
 // ---------------------------------------------------------------- drawing
 enum CellLook : uint8_t { C_BRICK, C_PIECE, C_GHOST };
 
-static void drawCell(U8G2 &d, int px, int py, uint8_t size, CellLook look)
+static void drawCell(Gfx &d, int px, int py, uint8_t size, CellLook look)
 {
     const uint8_t s = size - 1;
     if (look == C_GHOST) {
@@ -290,15 +288,15 @@ static void drawCell(U8G2 &d, int px, int py, uint8_t size, CellLook look)
 
 static void draw()
 {
-    U8G2 &d = oled();
+    Gfx &d = gfx();
     char buf[16];
     d.clearBuffer();
     d.setDrawColor(1);
 
     // side panel
-    d.setFont(u8g2_font_6x10_tf);
+    d.setFont(Font::Small);
     d.drawStr(PX + 1, 9, "BRICKS");
-    d.setFont(u8g2_font_5x8_tf);
+    d.setFont(Font::Small);
     snprintf(buf, sizeof buf, "SC %lu", (unsigned long)score);
     d.drawStr(PX, 19, buf);
     snprintf(buf, sizeof buf, "COL %u", lines);
@@ -336,7 +334,7 @@ static void draw()
     if (state != G_PLAY) { // message box over the field
         const char *l1 = state == G_PAUSE ? "PAUSE" : "GAME OVER";
         const char *l2 = state == G_PAUSE ? "R/S: go on" : "key: again  EXIT: back";
-        d.setFont(u8g2_font_6x10_tf);
+        d.setFont(Font::Small);
         const int bw = d.getStrWidth(l2) + 12, bx = FX + (w - bw) / 2;
         d.setDrawColor(0);
         d.drawBox(bx, 16, bw, 32);
@@ -348,7 +346,7 @@ static void draw()
     d.sendBuffer();
 }
 
-static void applyTurn() { oled().setDisplayRotation(turned ? U8G2_R0 : U8G2_R2); }
+static void applyTurn() { gfx().setTurned(turned); }
 
 // ---------------------------------------------------------------- API
 bool gameActive() { return active; }
@@ -360,14 +358,14 @@ void gameEnter()
     loadBest();
     applyTurn();
     newGame();
-    printf("bricks: UP/DOWN move, SHIFT rotate (hold: faster), +/- turn display, ENTER drop, R/S pause, EXIT back\r\n");
+    consoleLog("bricks: UP/DOWN move, SHIFT rotate (hold: faster), +/- turn display, ENTER drop, R/S pause, EXIT back");
 }
 
 static void gameLeave()
 {
     active = false;
-    oled().setDisplayRotation(U8G2_R2); // the board's normal orientation (module mounted turned)
-    printf("bricks: closed\r\n");
+    gfx().setTurned(false); // the board's normal orientation (module mounted turned)
+    consoleLog("bricks: closed");
 }
 
 // Returns false when the game was closed.
