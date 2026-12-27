@@ -45,6 +45,14 @@ static const int8_t KEY_LED[NROWS][NCOLS] = {
 uint8_t keyCode(uint8_t r, uint8_t c) { return (r < NROWS && c < NCOLS) ? KEYCODE[r][c] : 0; }
 int8_t keyLed(uint8_t r, uint8_t c) { return (r < NROWS && c < NCOLS) ? KEY_LED[r][c] : -1; }
 const char *keyName(uint8_t r, uint8_t c) { return KEYNAMES[keyCode(r, c)]; }
+int8_t keyLedOfCode(uint8_t code)
+{
+    for (uint8_t r = 0; r < NROWS; r++)
+        for (uint8_t c = 0; c < NCOLS; c++)
+            if (KEYCODE[r][c] == code)
+                return KEY_LED[r][c];
+    return -1;
+}
 
 // ---------------------------------------------------------------- objects
 #if STM32_CORE_VERSION_MAJOR >= 3 // STM32duino 3.x (ArduinoCore-API): HardwareSerial is abstract, the UART class is Uart

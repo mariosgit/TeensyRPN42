@@ -2,10 +2,11 @@
 // Open: SHIFT, then hold UP for 1 s (a short press stays BST). EXIT = back to the calculator.
 // Top-row keys = screens: CLOCK TIMER ALARM SET.
 // Editing (TIMER, ALARM, SET): the marked field takes digits (they shift in from the right; when
-// the field is full the next one is marked), UP/DOWN = +1/-1, + = next field, - or <- = previous.
+// the field is full the next one is marked), + / - = +1 / -1, DOWN = next field, UP or <- = previous.
 //   TIMER: R/S start / pause, ENTER = reset to the set time.
 //   ALARM: R/S = on / off, ENTER = on. Kept in RTC backup register 2 (survives resets).
 //   SET:   ENTER writes date + time to the RTC.
+// Key LEDs show the keys that do something on the current screen (like the game).
 // No buzzer: a ringing alarm or timer flashes all key LEDs and the OLED. Any key stops it, it stops
 // by itself after 60 s. Timer and alarm also run while the menu is closed or the calculator is off.
 #ifdef ENV_RPN42
@@ -188,15 +189,77 @@ static void startRing(Ring r)
     consoleLog("%s ringing", r == R_TIMER ? "timer" : "alarm");
 }
 
+static uint8_t ledsShown = 0xFF; // state of the key LEDs (ledsState), 0xFF = refresh
+
 static void stopRing()
 {
     if (!ring)
         return;
     ring = R_NONE;
-    ledFill(5, 3, 1); // calculator backlight again (the calculator refreshes its LEDs on return)
-    ledShow();
+    ledsShown = 0xFF; // menu open: its key LEDs again (clockLoop)
+    if (!active) {    // otherwise the calculator backlight (it refreshes its LEDs on return)
+        ledFill(5, 3, 1);
+        ledShow();
+    }
     dirty = true;
     consoleLog("ringing stopped");
+}
+
+// ---------------------------------------------------------------- key LEDs (only sent on changes)
+// screen keys dim white (current one bright), digits warm, field keys cyan, actions green /
+// orange, EXIT red
+static const uint8_t DIGIT_CODES[10] = {34, 29, 30, 31, 24, 25, 26, 19, 20, 21};
+static const uint8_t EDIT_CODES[5] = {18, 23, 37, 32, 17}; // UP DOWN + - <-
+
+static void ledCode(uint8_t code, uint8_t r, uint8_t g, uint8_t b)
+{
+    int8_t l = keyLedOfCode(code);
+    if (l >= 0)
+        ledSet(l, r, g, b);
+}
+
+static uint8_t ledsState() // everything the LEDs depend on
+{
+    const bool fresh = !tmrRun && tmrLeftMs < 0;
+    return screen | tmrRun << 2 | fresh << 3 | almOn << 4;
+}
+
+static void showKeyLeds()
+{
+    ledFill(0, 0, 0);
+    for (uint8_t k = 1; k <= 4; k++)
+        ledCode(k, k - 1 == screen ? 24 : 5, k - 1 == screen ? 24 : 5, k - 1 == screen ? 24 : 5);
+    ledCode(33, 12, 0, 0); // EXIT
+    const bool editing = (screen == S_TIMER && !tmrRun) || screen == S_ALARM || screen == S_SET;
+    if (editing) {
+        for (uint8_t c : DIGIT_CODES)
+            ledCode(c, 14, 8, 2);
+        for (uint8_t c : EDIT_CODES)
+            ledCode(c, 0, 18, 30);
+    }
+    switch (screen) {
+    case S_TIMER:
+        if (tmrRun) {
+            ledCode(36, 20, 12, 0); // R/S pause
+            ledCode(13, 20, 12, 0); // ENTER reset
+        } else {
+            ledCode(36, 0, 25, 0); // R/S start
+            if (tmrLeftMs >= 0)
+                ledCode(13, 20, 12, 0); // ENTER reset (paused)
+        }
+        break;
+    case S_ALARM:
+        ledCode(36, almOn ? 20 : 0, almOn ? 12 : 25, 0); // R/S: off (orange) / on (green)
+        if (!almOn)
+            ledCode(13, 0, 25, 0); // ENTER on
+        break;
+    case S_SET:
+        ledCode(13, 0, 25, 0); // ENTER save
+        break;
+    default:
+        break;
+    }
+    ledShow();
 }
 
 // ---------------------------------------------------------------- drawing
@@ -379,6 +442,8 @@ bool clockRinging() { return ring != R_NONE; }
 void clockEnter()
 {
     active = true;
+    ledsShown = 0xFF;
+    ringPhase = 0xFF; // ringing: flash from the start
     setScreen(ring == R_TIMER ? S_TIMER : ring == R_ALARM ? S_ALARM : S_CLOCK);
     dirty = true;
     consoleLog("clock menu: CLOCK TIMER ALARM SET on the top row, EXIT back");
@@ -435,10 +500,10 @@ bool clockKey(const KeyEvent &ev)
         if (e == &edTimer)
             tmrLeftMs = -1; // editing a paused timer starts it over
         if (dgt >= 0) edDigit(*e, dgt);
-        else if (code == 18) edStep(*e, +1);
-        else if (code == 23) edStep(*e, -1);
-        else if (code == 37) edMove(*e, +1);
-        else edMove(*e, -1); // - or <-
+        else if (code == 37) edStep(*e, +1); // +
+        else if (code == 32) edStep(*e, -1); // -
+        else if (code == 23) edMove(*e, +1); // DOWN: next field
+        else edMove(*e, -1);                 // UP or <-: previous field
         if (e == &edAlarm)
             almSave();
         return active;
@@ -527,6 +592,9 @@ void clockLoop()
             ledShow();
             dirty = true;
         }
+    } else if (ledsState() != ledsShown) {
+        ledsShown = ledsState();
+        showKeyLeds();
     }
     if (dirty || now - tDraw >= 100) {
         tDraw = now;

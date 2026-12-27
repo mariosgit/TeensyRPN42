@@ -1,6 +1,8 @@
 // Service menu: LED tests + key/battery test, outside Free42.
 // Open: SHIFT, then hold EXIT for 1 s (short press stays OFF), or 'M' in the terminal.
 // Top-row keys = menu keys (like the HP-42S), UP/DOWN = page, +/- = brightness, EXIT = back.
+// These keys are lit on top of the LED pattern (like the game), except in WALK, BLINK and ROW,
+// where the pattern itself is the test.
 #ifdef ENV_RPN42
 
 #include "rpn42.h"
@@ -135,11 +137,53 @@ static void renderFrame(uint32_t now)
     }
 }
 
+static bool itemOn(Act a) // the small square: the active mode
+{
+    return (a == A_SOLID && mode == M_SOLID) || (a == A_RAINBOW && mode == M_RAINBOW) ||
+           (a == A_BREATHE && mode == M_BREATHE) || (a == A_SCANNER && mode == M_SCANNER) ||
+           (a == A_TWINKLE && mode == M_TWINKLE) || (a == A_WALK && mode == M_WALK) ||
+           (a == A_OFF && mode == M_OFF) || (a == A_BLINK && mode == M_BLINK) ||
+           (a == A_ROW && mode == M_ROW) || (a == A_RAINBOW_FIX && mode == M_RAINBOW_FIX);
+}
+
+// menu keys dim white (active mode bright, CLR orange / red when armed), UP/DOWN cyan,
+// +/- yellow, EXIT red
+static void keyHints(uint8_t out[][3])
+{
+    if (mode == M_WALK || mode == M_BLINK || mode == M_ROW)
+        return;
+    auto put = [&](uint8_t code, uint8_t r, uint8_t g, uint8_t b) {
+        int8_t l = keyLedOfCode(code);
+        if (l >= 0) {
+            out[l][0] = r;
+            out[l][1] = g;
+            out[l][2] = b;
+        }
+    };
+    for (uint8_t k = 0; k < 6; k++) {
+        const Act a = PAGES[page][k].act;
+        if (a == A_NONE)
+            put(k + 1, 0, 0, 0);
+        else if (a == A_CLR)
+            put(k + 1, clrArmed ? 40 : 20, clrArmed ? 0 : 6, 0);
+        else if (itemOn(a))
+            put(k + 1, 24, 24, 24);
+        else
+            put(k + 1, 5, 5, 5);
+    }
+    put(18, 0, 18, 30); // UP
+    put(23, 0, 18, 30); // DOWN
+    put(37, 16, 12, 0); // +
+    put(32, 16, 12, 0); // -
+    put(33, 12, 0, 0);  // EXIT
+}
+
 static void showLeds()
 {
     // held key: white (key test), then a rough current limit (~12 mA per channel at 255, 1 mA idle)
     uint8_t out[LED_COUNT][3];
     memcpy(out, px, sizeof out);
+    keyHints(out);
     if (heldRow != 0xFF) {
         int8_t l = keyLed(heldRow, heldCol);
         if (l >= 0)
@@ -204,12 +248,7 @@ static void drawOled()
         const char *label = it.act == A_CLR && clrArmed ? "SURE?" : it.label;
         int w = d.getStrWidth(label);
         d.drawStr(x0 + (x1 - x0 - w) / 2, 62, label);
-        bool on = (it.act == A_SOLID && mode == M_SOLID) || (it.act == A_RAINBOW && mode == M_RAINBOW) ||
-                  (it.act == A_BREATHE && mode == M_BREATHE) || (it.act == A_SCANNER && mode == M_SCANNER) ||
-                  (it.act == A_TWINKLE && mode == M_TWINKLE) || (it.act == A_WALK && mode == M_WALK) ||
-                  (it.act == A_OFF && mode == M_OFF) || (it.act == A_BLINK && mode == M_BLINK) ||
-                  (it.act == A_ROW && mode == M_ROW) || (it.act == A_RAINBOW_FIX && mode == M_RAINBOW_FIX);
-        if (on)
+        if (itemOn(it.act))
             d.drawBox(x0 + 2, 54, 3, 3);
         d.setDrawColor(1);
     }

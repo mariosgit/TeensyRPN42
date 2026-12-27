@@ -126,31 +126,22 @@ static uint16_t fallMs()
 }
 
 // ---------------------------------------------------------------- LEDs (only sent on changes)
-static int8_t ledOfCode(uint8_t code)
-{
-    for (uint8_t r = 0; r < 7; r++)
-        for (uint8_t c = 0; c < 6; c++)
-            if (keyCode(r, c) == code)
-                return keyLed(r, c);
-    return -1;
-}
-
 static void ledsPlay()
 {
     ledFill(0, 0, 0);
     const uint8_t keys[] = {K_UP, K_DOWN, K_SHIFT};
     for (uint8_t k : keys) {
-        int8_t l = ledOfCode(k);
+        int8_t l = keyLedOfCode(k);
         if (l >= 0)
             ledSet(l, 0, 18, 30);
     }
-    int8_t l = ledOfCode(K_ENTER); // drop
+    int8_t l = keyLedOfCode(K_ENTER); // drop
     if (l >= 0)
         ledSet(l, 0, 25, 0);
-    l = ledOfCode(K_TURN);          // turn the display
+    l = keyLedOfCode(K_TURN);          // turn the display
     if (l >= 0)
         ledSet(l, 14, 8, 0);
-    l = ledOfCode(K_EXIT);
+    l = keyLedOfCode(K_EXIT);
     if (l >= 0)
         ledSet(l, 12, 0, 0);
     ledShow();

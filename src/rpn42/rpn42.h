@@ -21,6 +21,7 @@ bool anyKeyActivity();        // quick scan for shell_wants_cpu(): any key state
 uint8_t keyCode(uint8_t row, uint8_t col); // HP-42S key code 1..37, 0 = no switch
 int8_t keyLed(uint8_t row, uint8_t col);   // LED chain index, -1 = none
 const char *keyName(uint8_t row, uint8_t col);
+int8_t keyLedOfCode(uint8_t code);         // LED of HP-42S key code 1..37, -1 = none
 
 // LEDs (SK6805 chain, TIM2 + DMA, blank-first; send only on changes, see README "LED glitches")
 static const uint16_t LED_COUNT = 38;
